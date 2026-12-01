@@ -1,8 +1,14 @@
 package tn.gestionstages.backend.controller;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import tn.gestionstages.backend.dto.CompanyDashboardResponse;
 import tn.gestionstages.backend.dto.CompanyProfileRequest;
 import tn.gestionstages.backend.dto.CompanyProfileResponse;
 import tn.gestionstages.backend.entity.AppUser;
@@ -32,5 +38,10 @@ public class CompanyController {
         @RequestBody CompanyProfileRequest request
     ) {
         return companyService.updateProfile(user, request);
+    }
+
+    @GetMapping("/dashboard")
+    public CompanyDashboardResponse getDashboard(@AuthenticationPrincipal AppUser user) {
+        return companyService.getDashboard(user);
     }
 }

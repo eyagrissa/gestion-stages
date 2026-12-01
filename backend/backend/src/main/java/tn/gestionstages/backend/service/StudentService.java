@@ -1,23 +1,42 @@
 package tn.gestionstages.backend.service;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tn.gestionstages.backend.dto.InternshipOfferResponse;
+import tn.gestionstages.backend.dto.NotificationResponse;
+import tn.gestionstages.backend.dto.StudentDashboardResponse;
 import tn.gestionstages.backend.dto.StudentProfileRequest;
 import tn.gestionstages.backend.dto.StudentProfileResponse;
 import tn.gestionstages.backend.entity.AppUser;
 import tn.gestionstages.backend.entity.Student;
+import tn.gestionstages.backend.enums.ApplicationStatus;
 import tn.gestionstages.backend.enums.Role;
+import tn.gestionstages.backend.repository.InternshipApplicationRepository;
+import tn.gestionstages.backend.repository.InternshipOfferRepository;
+import tn.gestionstages.backend.repository.NotificationRepository;
 import tn.gestionstages.backend.repository.StudentRepository;
 
 @Service
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final InternshipApplicationRepository applicationRepository;
+    private final InternshipOfferRepository offerRepository;
+    private final NotificationRepository notificationRepository;
 
-    public StudentService(StudentRepository studentRepository) {
+    public StudentService(StudentRepository studentRepository,
+                          InternshipApplicationRepository applicationRepository,
+                          InternshipOfferRepository offerRepository,
+                          NotificationRepository notificationRepository) {
         this.studentRepository = studentRepository;
+        this.applicationRepository = applicationRepository;
+        this.offerRepository = offerRepository;
+        this.notificationRepository = notificationRepository;
     }
 
     private Student getStudent(AppUser user) {
@@ -36,12 +55,10 @@ public class StudentService {
             });
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public StudentProfileResponse getProfile(AppUser user) {
 
-        Student student = getStudent(user);
-
-        return toResponse(student);
+        return toResponse(getStudent(user));
     }
 
     @Transactional
@@ -61,6 +78,29 @@ public class StudentService {
         student.setGithubUrl(request.githubUrl());
 
         return toResponse(studentRepository.save(student));
+    }
+
+    @Transactional(readOnly = true)
+    public StudentDashboardResponse getDashboard(AppUser user) {
+        Student student = getStudent(user);
+        LocalDate today = LocalDate.now();
+        List<InternshipOfferResponse> recentOffers = offerRepository.findByPublishedTrue().stream()
+            .filter(offer -> offer.getApplicationDeadline() == null || !offer.getApplicationDeadline().isBefore(today))
+            .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+            .limit(5)
+            .map(InternshipOfferResponse::from)
+            .toList();
+        List<NotificationResponse> notifications = notificationRepository
+            .findByUserIdOrderByCreatedAtDesc(user.getId()).stream().limit(5)
+            .map(NotificationResponse::from).toList();
+
+        return new StudentDashboardResponse(
+            applicationRepository.countByStudentId(student.getId()),
+            applicationRepository.countByStudentIdAndStatus(student.getId(), ApplicationStatus.PENDING),
+            applicationRepository.countByStudentIdAndStatus(student.getId(), ApplicationStatus.ACCEPTED),
+            applicationRepository.countByStudentIdAndStatus(student.getId(), ApplicationStatus.REJECTED),
+            recentOffers,
+            notifications);
     }
 
     private StudentProfileResponse toResponse(Student student) {

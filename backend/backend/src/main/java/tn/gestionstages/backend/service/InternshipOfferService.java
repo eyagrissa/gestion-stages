@@ -1,5 +1,6 @@
 package tn.gestionstages.backend.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -52,7 +53,11 @@ public class InternshipOfferService {
     // Get all published offers
     @Transactional(readOnly = true)
     public List<InternshipOffer> getPublishedOffers() {
-        return offerRepository.findByPublishedTrue();
+        LocalDate today = LocalDate.now();
+        return offerRepository.findByPublishedTrue().stream()
+                .filter(offer -> offer.getApplicationDeadline() == null
+                        || !offer.getApplicationDeadline().isBefore(today))
+                .toList();
     }
 
     // Get all offers belonging to the authenticated company
@@ -87,7 +92,10 @@ public class InternshipOfferService {
             boolean published) {
 
         InternshipOffer offer = findOwnedOffer(offerId, userId);
-
+        if (published && offer.getApplicationDeadline() != null
+                && offer.getApplicationDeadline().isBefore(LocalDate.now())) {
+            throw new IllegalStateException("Cannot publish an offer whose application deadline has passed");
+        }
         offer.setPublished(published);
 
         return offerRepository.save(offer);
@@ -121,6 +129,15 @@ public class InternshipOfferService {
             InternshipOffer offer,
             InternshipOfferRequest request) {
 
+        if (request.applicationDeadline() != null
+                && request.applicationDeadline().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Application deadline cannot be in the past");
+        }
+        if (request.startDate() != null
+                && request.applicationDeadline() != null
+                && request.applicationDeadline().isAfter(request.startDate())) {
+            throw new IllegalArgumentException("Application deadline must be before the start date");
+        }
         offer.setTitle(request.title());
         offer.setDescription(request.description());
         offer.setDomain(request.domain());
@@ -137,11 +154,13 @@ public class InternshipOfferService {
         InternshipOffer offer = offerRepository.findById(offerId)
                 .orElseThrow(()
                         -> new EntityNotFoundException("Internship offer not found"));
-
         if (!offer.isPublished()) {
             throw new EntityNotFoundException("Internship offer not found");
         }
-
+        if (offer.getApplicationDeadline() != null
+                && offer.getApplicationDeadline().isBefore(LocalDate.now())) {
+            throw new EntityNotFoundException("Internship offer not found");
+        }
         return offer;
     }
 }

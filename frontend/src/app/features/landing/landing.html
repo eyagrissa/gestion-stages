@@ -1,0 +1,78 @@
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Accueil STAGIA">
+    <span class="brand-mark">S</span><span>STAGIA</span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <a href="#features">Fonctionnalités</a>
+    <a href="#roles">Pour qui ?</a>
+  </nav>
+  <div class="header-actions">
+    <a class="button button-ghost" routerLink="/login">Connexion</a>
+    <a class="button button-primary" routerLink="/register">Créer un compte</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i> Plateforme nationale des stages</span>
+      <h1>Votre prochaine opportunité <span>commence ici.</span></h1>
+      <p>Découvrez des offres pertinentes, candidater en quelques clics et suivez chaque étape de votre parcours professionnel.</p>
+      <div class="hero-actions">
+        <a class="button button-primary button-large" routerLink="/register">Rejoindre STAGIA <span>→</span></a>
+        <a class="button button-secondary button-large" href="#features">Découvrir la plateforme</a>
+      </div>
+      <ul class="trust-list" aria-label="Avantages">
+        <li>Recherche simplifiée</li>
+        <li>Suivi transparent</li>
+        <li>Accès sécurisé</li>
+      </ul>
+    </div>
+
+    <div class="hero-panel" aria-label="Aperçu de l'espace étudiant">
+      <div class="panel-top">
+        <div><small>ESPACE ÉTUDIANT</small><strong>Bonjour 👋</strong></div>
+        <div class="avatar">S</div>
+      </div>
+      <div class="mini-stats">
+        <article><span>Offres</span><strong>Rechercher</strong></article>
+        <article><span>Candidatures</span><strong>Suivre</strong></article>
+      </div>
+      <div class="preview-card">
+        <div class="preview-icon">D</div>
+        <div><strong>Développeur Full Stack</strong><small>Entreprise · Tunis</small></div>
+        <span>Nouveau</span>
+      </div>
+      <div class="preview-card">
+        <div class="preview-icon violet">A</div>
+        <div><strong>Analyste Data</strong><small>Entreprise · Sousse</small></div>
+        <span>Stage</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-heading">
+      <span class="eyebrow">UN ESPACE UNIQUE</span>
+      <h2>Tout le parcours de stage, <span>centralisé.</span></h2>
+    </div>
+    <div class="feature-grid">
+      <article><b>01</b><h3>Étudiants</h3><p>Explorez les offres, gérez votre CV et suivez vos candidatures.</p></article>
+      <article><b>02</b><h3>Entreprises</h3><p>Publiez vos opportunités et examinez les profils candidats.</p></article>
+      <article><b>03</b><h3>Administrateurs</h3><p>Pilotez les utilisateurs, les offres et l'activité de la plateforme.</p></article>
+    </div>
+  </section>
+
+  <section class="roles" id="roles">
+    <div>
+      <span class="eyebrow">POUR CHAQUE ACTEUR</span>
+      <h2>Un outil clair. Un suivi efficace.</h2>
+    </div>
+    <a class="button button-primary" routerLink="/register">Commencer maintenant →</a>
+  </section>
+</main>
+
+<footer>
+  <a class="brand" routerLink="/"><span class="brand-mark">S</span><span>STAGIA</span></a>
+  <p>© {{ currentYear }} STAGIA. Tous droits réservés.</p>
+</footer>

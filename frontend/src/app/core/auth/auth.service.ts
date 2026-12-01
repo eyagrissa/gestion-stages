@@ -10,6 +10,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   role: RegistrationRole;
+  companyName?: string;
 }
 
 export interface LoginRequest {

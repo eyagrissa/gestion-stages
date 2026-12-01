@@ -1,10 +1,11 @@
 package tn.gestionstages.backend.repository;
 
-import tn.gestionstages.backend.entity.InternshipApplication;
-import tn.gestionstages.backend.enums.ApplicationStatus;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
+import tn.gestionstages.backend.entity.InternshipApplication;
+import tn.gestionstages.backend.enums.ApplicationStatus;
 
 public interface InternshipApplicationRepository
         extends JpaRepository<InternshipApplication, Long> {
@@ -18,4 +19,12 @@ public interface InternshipApplicationRepository
     boolean existsByStudentIdAndOfferId(Long studentId, Long offerId);
 
     boolean existsByOfferId(Long offerId);
+
+    long countByStudentId(Long studentId);
+
+    long countByStudentIdAndStatus(Long studentId, ApplicationStatus status);
+
+    long countByOfferCompanyId(Long companyId);
+
+    long countByOfferCompanyIdAndStatus(Long companyId, ApplicationStatus status);
 }

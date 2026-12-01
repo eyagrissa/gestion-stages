@@ -1,9 +1,10 @@
 package tn.gestionstages.backend.repository;
 
-import tn.gestionstages.backend.entity.InternshipOffer;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
+import tn.gestionstages.backend.entity.InternshipOffer;
 
 public interface InternshipOfferRepository
         extends JpaRepository<InternshipOffer, Long> {
@@ -13,4 +14,8 @@ public interface InternshipOfferRepository
     List<InternshipOffer> findByCompanyUserId(Long userId);
 
     List<InternshipOffer> findByPublishedTrue();
+
+    long countByCompanyUserId(Long userId);
+
+    long countByCompanyUserIdAndPublishedTrue(Long userId);
 }

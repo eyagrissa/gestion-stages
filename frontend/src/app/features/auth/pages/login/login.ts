@@ -19,7 +19,6 @@ export class Login {
 
   email = '';
   password = '';
-  role = 'STUDENT';
   showPassword = false;
 
   errorMessage = '';
@@ -27,7 +26,6 @@ export class Login {
   isLoading = false;
 
   onSubmit(): void {
-
     this.errorMessage = '';
     this.successMessage = '';
 
@@ -47,34 +45,36 @@ export class Login {
       email: this.email.trim().toLowerCase(),
       password: this.password
     }).subscribe({
-
       next: (response) => {
         this.isLoading = false;
 
-        this.successMessage =
-          `Bienvenue ${response.fullName} ! Connexion réussie.`;
+        switch (response.role) {
+          case 'STUDENT':
+            this.successMessage = 'Connexion étudiant réussie !';
+            this.router.navigate(['/student/profile']);
+            break;
 
-        console.log('Utilisateur connecté :', {
-          userId: response.userId,
-          role: response.role
-        });
+          case 'COMPANY':
+            this.successMessage = 'Connexion entreprise réussie !';
+            this.router.navigate(['/company/offers']);
+            break;
 
+          case 'ADMIN':
+            this.successMessage = 'Connexion administrateur réussie !';
+            this.router.navigate(['/admin']);
+            break;
+
+          default:
+            this.authService.logout();
+            this.errorMessage = 'Rôle utilisateur non reconnu.';
+            break;
+        }
       },
-
       error: (error) => {
         this.isLoading = false;
-
-        if (error.status === 401 || error.status === 403) {
-          this.errorMessage = 'Email ou mot de passe incorrect.';
-        } else if (error.status === 0) {
-          this.errorMessage =
-            'Impossible de contacter le serveur. Vérifiez que le backend est démarré.';
-        } else {
-          this.errorMessage =
-            error.error?.message || 'Une erreur est survenue.';
-        }
+        this.errorMessage =
+          error.error?.message || 'Email ou mot de passe incorrect.';
       }
-
     });
   }
 }

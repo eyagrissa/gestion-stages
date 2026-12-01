@@ -1,10 +1,9 @@
-
 <div class="register-page">
 
   <header class="register-header">
     <a routerLink="/" class="brand">
       <span class="brand-icon">S</span>
-      Stage<span>Connect</span>
+      <span>STAGIA</span>
     </a>
 
     <p>Déjà membre ? <a routerLink="/login">Se connecter</a></p>
@@ -15,7 +14,7 @@
     <div class="register-card">
 
       <div class="card-heading">
-        <span class="eyebrow">REJOIGNEZ STAGECONNECT</span>
+        <span class="eyebrow">REJOIGNEZ STAGIA</span>
         <h1>Créez votre compte.</h1>
         <p>Quelques informations pour commencer votre expérience.</p>
       </div>
@@ -30,48 +29,48 @@
           </select>
         </div>
 
+        <div class="form-group" *ngIf="role === 'COMPANY'">
+          <label for="companyName">Nom de l'entreprise</label>
+          <input id="companyName" name="companyName" [(ngModel)]="companyName" placeholder="Nom de votre entreprise"
+            required />
+        </div>
+
         <div class="form-row">
           <div class="form-group">
             <label for="firstName">Prénom</label>
-            <input id="firstName" name="firstName"
-              [(ngModel)]="firstName" placeholder="Votre prénom" required />
+            <input id="firstName" name="firstName" [(ngModel)]="firstName" placeholder="Votre prénom" required />
           </div>
 
           <div class="form-group">
             <label for="lastName">Nom</label>
-            <input id="lastName" name="lastName"
-              [(ngModel)]="lastName" placeholder="Votre nom" required />
+            <input id="lastName" name="lastName" [(ngModel)]="lastName" placeholder="Votre nom" required />
           </div>
         </div>
 
         <div class="form-group">
           <label for="email">Adresse email</label>
-          <input id="email" type="email" name="email"
-            [(ngModel)]="email" placeholder="exemple@email.com" required />
+          <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="exemple@email.com"
+            autocomplete="email" required />
         </div>
 
         <div class="form-group">
           <label for="password">Mot de passe</label>
-          <input id="password"
-            [type]="showPassword ? 'text' : 'password'"
-            name="password" [(ngModel)]="password"
-            placeholder="8 caractères minimum" required />
+          <input id="password" [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password"
+            placeholder="8 caractères minimum" autocomplete="new-password" required />
         </div>
 
         <div class="form-group">
           <label for="confirmPassword">Confirmer le mot de passe</label>
-          <input id="confirmPassword" type="password"
-            name="confirmPassword" [(ngModel)]="confirmPassword"
-            placeholder="Confirmez votre mot de passe" required />
+          <input id="confirmPassword" type="password" name="confirmPassword" [(ngModel)]="confirmPassword"
+            placeholder="Confirmez votre mot de passe" autocomplete="new-password" required />
         </div>
 
         <label class="password-toggle">
-          <input type="checkbox" [(ngModel)]="showPassword"
-            name="showPassword" />
+          <input type="checkbox" [(ngModel)]="showPassword" name="showPassword" />
           Afficher le mot de passe
         </label>
 
-        <p class="error-message" *ngIf="errorMessage">
+        <p class="error-message" *ngIf="errorMessage" role="alert">
           {{ errorMessage }}
         </p>
 
@@ -79,15 +78,17 @@
           {{ successMessage }}
         </p>
 
-        <button type="submit" class="submit-btn">
-          Créer mon compte →
+        <button type="submit" class="submit-btn" [disabled]="isLoading">
+
+          {{ isLoading ? 'Création en cours...' : 'Créer mon compte →' }}
+
         </button>
 
       </form>
 
       <p class="terms">
         En créant votre compte, vous acceptez les conditions
-        d'utilisation de la plateforme.
+        d'utilisation de STAGIA.
       </p>
 
     </div>

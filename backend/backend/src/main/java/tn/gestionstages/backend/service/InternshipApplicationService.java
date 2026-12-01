@@ -1,5 +1,13 @@
 package tn.gestionstages.backend.service;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.EntityNotFoundException;
 import tn.gestionstages.backend.dto.InternshipApplicationRequest;
 import tn.gestionstages.backend.entity.Company;
 import tn.gestionstages.backend.entity.InternshipApplication;
@@ -11,15 +19,6 @@ import tn.gestionstages.backend.repository.InternshipApplicationRepository;
 import tn.gestionstages.backend.repository.InternshipOfferRepository;
 import tn.gestionstages.backend.repository.StudentRepository;
 
-import jakarta.persistence.EntityNotFoundException;
-
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.List;
-
 @Service
 @Transactional
 public class InternshipApplicationService {
@@ -28,17 +27,18 @@ public class InternshipApplicationService {
     private final StudentRepository studentRepository;
     private final InternshipOfferRepository offerRepository;
     private final CompanyRepository companyRepository;
+    private final NotificationService notificationService;
 
-    public InternshipApplicationService(
-            InternshipApplicationRepository applicationRepository,
-            StudentRepository studentRepository,
-            InternshipOfferRepository offerRepository,
-            CompanyRepository companyRepository) {
-
+    public InternshipApplicationService(InternshipApplicationRepository applicationRepository,
+                                        StudentRepository studentRepository,
+                                        InternshipOfferRepository offerRepository,
+                                        CompanyRepository companyRepository,
+                                        NotificationService notificationService) {
         this.applicationRepository = applicationRepository;
         this.studentRepository = studentRepository;
         this.offerRepository = offerRepository;
         this.companyRepository = companyRepository;
+        this.notificationService = notificationService;
     }
 
     // Retrieve the student profile of the authenticated user
@@ -96,8 +96,13 @@ public class InternshipApplicationService {
 
         application.setCvUrl(cvUrl);
         application.setStatus(ApplicationStatus.PENDING);
+        applicationRepository.save(application);
 
-        return applicationRepository.save(application);
+        notificationService.create(student.getUser(), "APPLICATION_SENT",
+            "Votre candidature pour " + offer.getTitle() + " a été envoyée.", "/student/applications");
+        notificationService.create(offer.getCompany().getUser(), "APPLICATION_RECEIVED",
+            "Nouvelle candidature reçue pour " + offer.getTitle() + ".", "/company/applications");
+        return application;
     }
 
     // Get all applications submitted by the authenticated student
@@ -134,7 +139,8 @@ public class InternshipApplicationService {
         }
 
         application.setStatus(ApplicationStatus.WITHDRAWN);
-
+        notificationService.create(student.getUser(), "APPLICATION_WITHDRAWN",
+            "Votre candidature pour " + application.getOffer().getTitle() + " a été annulée.", "/student/applications");
         return applicationRepository.save(application);
     }
 
@@ -190,7 +196,9 @@ public class InternshipApplicationService {
         }
 
         application.setStatus(newStatus);
-
+        notificationService.create(application.getStudent().getUser(), "APPLICATION_STATUS",
+            "Le statut de votre candidature pour " + application.getOffer().getTitle()
+                + " est maintenant " + newStatus + ".", "/student/applications");
         return applicationRepository.save(application);
     }
 }

@@ -67,15 +67,7 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="role">Vous êtes</label>
 
-          <select id="role" name="role" [(ngModel)]="role">
-            <option value="STUDENT">Étudiant</option>
-            <option value="SUPERVISOR">Encadrant</option>
-            <option value="ADMIN">Administrateur</option>
-          </select>
-        </div>
 
         <div class="error-message" *ngIf="errorMessage">
           {{ errorMessage }}

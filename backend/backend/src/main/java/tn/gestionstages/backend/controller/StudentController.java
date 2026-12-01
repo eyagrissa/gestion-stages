@@ -1,9 +1,13 @@
-
 package tn.gestionstages.backend.controller;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import tn.gestionstages.backend.dto.StudentDashboardResponse;
 import tn.gestionstages.backend.dto.StudentProfileRequest;
 import tn.gestionstages.backend.dto.StudentProfileResponse;
 import tn.gestionstages.backend.entity.AppUser;
@@ -20,8 +24,7 @@ public class StudentController {
     }
 
     @GetMapping("/me")
-    public StudentProfileResponse getMyProfile(
-            @AuthenticationPrincipal AppUser user) {
+    public StudentProfileResponse getMyProfile(@AuthenticationPrincipal AppUser user) {
 
         return studentService.getProfile(user);
     }
@@ -32,5 +35,10 @@ public class StudentController {
             @RequestBody StudentProfileRequest request) {
 
         return studentService.updateProfile(user, request);
+    }
+
+    @GetMapping("/dashboard")
+    public StudentDashboardResponse getDashboard(@AuthenticationPrincipal AppUser user) {
+        return studentService.getDashboard(user);
     }
 }
