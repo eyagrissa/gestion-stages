@@ -8,11 +8,22 @@ import {
 import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { Landing } from './features/landing/landing';
+import { VerifyEmail } from './features/auth/pages/verify-email/verify-email';
 
 import { AuthService, UserRole } from './core/auth/auth.service';
 
 import { StudentProfileComponent } from './features/student/pages/profile/student-profile';
 import { Offers } from './features/company/pages/offers/offers';
+import { StudentDashboardComponent } from './features/student/pages/dashboard/dashboard';
+import { StudentCatalogComponent } from './features/student/pages/catalog/catalog';
+import { OfferDetailComponent } from './features/student/pages/offer-detail/offer-detail';
+import { StudentApplicationsComponent } from './features/student/pages/applications/applications';
+import { Dashboard as CompanyDashboard } from './features/company/pages/dashboard/dashboard';
+import { Profile as CompanyProfile } from './features/company/pages/profile/profile';
+import { Applications as CompanyApplications } from './features/company/pages/applications/applications';
+import { AdministrationComponent } from './features/administration/administration';
+import { StudentInternship } from './features/student/pages/internship/internship';
+import { CompanyInternships } from './features/company/pages/internships/internships';
 
 const roleGuard = (allowedRoles: UserRole[]): CanActivateFn => {
   return () => {
@@ -33,18 +44,6 @@ const roleGuard = (allowedRoles: UserRole[]): CanActivateFn => {
   };
 };
 
-@Component({
-  selector: 'app-admin-placeholder',
-  standalone: true,
-  template: `
-    <main class="placeholder-page">
-      <h1>Espace administrateur STAGIA</h1>
-      <p>Le tableau de bord est connecté aux endpoints administrateur.</p>
-    </main>
-  `
-})
-class AdminPlaceholder {}
-
 export const routes: Routes = [
   {
     path: '',
@@ -60,10 +59,39 @@ export const routes: Routes = [
     path: 'register',
     component: Register
   },
+  {
+    path: 'verify-email',
+    component: VerifyEmail
+  },
 
   {
     path: 'student/profile',
     component: StudentProfileComponent,
+    canActivate: [roleGuard(['STUDENT'])]
+  },
+  {
+    path: 'student/dashboard',
+    component: StudentDashboardComponent,
+    canActivate: [roleGuard(['STUDENT'])]
+  },
+  {
+    path: 'student/catalog',
+    component: StudentCatalogComponent,
+    canActivate: [roleGuard(['STUDENT'])]
+  },
+  {
+    path: 'student/offers/:id',
+    component: OfferDetailComponent,
+    canActivate: [roleGuard(['STUDENT'])]
+  },
+  {
+    path: 'student/applications',
+    component: StudentApplicationsComponent,
+    canActivate: [roleGuard(['STUDENT'])]
+  },
+  {
+    path: 'student/internship',
+    component: StudentInternship,
     canActivate: [roleGuard(['STUDENT'])]
   },
 
@@ -79,13 +107,29 @@ export const routes: Routes = [
       {
         path: 'offers',
         component: Offers
+      },
+      {
+        path: 'dashboard',
+        component: CompanyDashboard
+      },
+      {
+        path: 'profile',
+        component: CompanyProfile
+      },
+      {
+        path: 'applications',
+        component: CompanyApplications
+      },
+      {
+        path: 'internships',
+        component: CompanyInternships
       }
     ]
   },
 
   {
     path: 'admin',
-    component: AdminPlaceholder,
+    component: AdministrationComponent,
     canActivate: [roleGuard(['ADMIN'])]
   },
 

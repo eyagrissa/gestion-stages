@@ -1,0 +1,17 @@
+<main class="student-dashboard">
+  <header class="page-header"><div><p class="eyebrow">Espace étudiant</p><h1>Tableau de bord</h1></div><a routerLink="/student/catalog" class="primary-link">Voir les offres</a></header>
+  <div *ngIf="loading" class="state">Chargement des statistiques…</div>
+  <div *ngIf="error" class="error state">{{ error }}</div>
+  <ng-container *ngIf="dashboard">
+    <section class="stats-grid">
+      <article><span>Candidatures</span><strong>{{ dashboard.totalApplications }}</strong></article>
+      <article><span>En attente</span><strong>{{ dashboard.pendingApplications }}</strong></article>
+      <article><span>Acceptées</span><strong>{{ dashboard.acceptedApplications }}</strong></article>
+      <article><span>Refusées</span><strong>{{ dashboard.rejectedApplications }}</strong></article>
+    </section>
+    <section class="dashboard-grid">
+      <div class="panel"><h2>Offres récemment publiées</h2><a *ngFor="let offer of dashboard.recentOffers" class="item" [routerLink]="['/student/offers', offer.id]"><strong>{{ offer.title }}</strong><span>{{ offer.companyName }} · {{ offer.location }}</span></a><p *ngIf="!dashboard.recentOffers.length" class="empty">Aucune offre récente.</p></div>
+      <div class="panel"><h2>Notifications récentes</h2><div *ngFor="let notification of dashboard.recentNotifications" class="item"><strong [class.unread]="!notification.read">{{ notification.type }}</strong><span>{{ notification.message }}</span></div><p *ngIf="!dashboard.recentNotifications.length" class="empty">Aucune notification.</p></div>
+    </section>
+  </ng-container>
+</main>

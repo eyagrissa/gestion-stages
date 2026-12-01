@@ -1,19 +1,4 @@
-
 package tn.gestionstages.backend.service;
-
-import tn.gestionstages.backend.enums.ApplicationStatus;
-
-import tn.gestionstages.backend.entity.InternshipApplication;
-
-import tn.gestionstages.backend.dto.ApplicationAdminResponse;
-
-import tn.gestionstages.backend.entity.InternshipOffer;
-
-import tn.gestionstages.backend.dto.OfferAdminResponse;
-
-import tn.gestionstages.backend.dto.CompanyAdminResponse;
-
-import tn.gestionstages.backend.entity.Company;
 
 import java.util.Comparator;
 import java.util.List;
@@ -24,8 +9,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import tn.gestionstages.backend.dto.AdminDashboardResponse;
+import tn.gestionstages.backend.dto.ApplicationAdminResponse;
+import tn.gestionstages.backend.dto.CompanyAdminResponse;
+import tn.gestionstages.backend.dto.OfferAdminResponse;
 import tn.gestionstages.backend.dto.UserAdminResponse;
 import tn.gestionstages.backend.entity.AppUser;
+import tn.gestionstages.backend.entity.Company;
+import tn.gestionstages.backend.entity.InternshipApplication;
+import tn.gestionstages.backend.entity.InternshipOffer;
+import tn.gestionstages.backend.enums.ApplicationStatus;
+import tn.gestionstages.backend.enums.Role;
 import tn.gestionstages.backend.repository.CompanyRepository;
 import tn.gestionstages.backend.repository.InternshipApplicationRepository;
 import tn.gestionstages.backend.repository.InternshipOfferRepository;
@@ -82,6 +75,15 @@ public class AdminService {
     @Transactional
     public UserAdminResponse disableUser(Long id) {
         AppUser user = findUser(id);
+        if (user.getRole() == Role.ADMIN && user.isEnabled()) {
+            long activeAdmins = userRepository.countByRoleAndEnabledTrue(Role.ADMIN);
+            if (activeAdmins <= 1) {
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Impossible de désactiver le dernier administrateur actif"
+                );
+            }
+        }
         user.setEnabled(false);
         return toResponse(user);
     }

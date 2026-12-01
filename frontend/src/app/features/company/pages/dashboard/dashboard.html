@@ -1,1 +1,43 @@
-<p>dashboard works!</p>
+<main class="company-dashboard">
+    <header>
+        <p>Espace entreprise</p>
+        <h1>Tableau de bord</h1>
+        <a routerLink="/company/offers">Gérer les offres</a>
+    </header>
+    <div *ngIf="loading" class="state">Chargement…</div>
+    <div *ngIf="error" class="error state">{{error}}</div>
+    <section *ngIf="dashboard" class="stats">
+        <article>
+            <span>Offres</span>
+            <strong>{{dashboard.totalOffers}}</strong>
+        </article>
+        <article>
+            <span>Offres actives</span>
+            <strong>{{dashboard.activeOffers}}</strong>
+        </article>
+        <article>
+            <span>Candidatures reçues</span>
+            <strong>{{dashboard.totalApplications}}</strong>
+        </article>
+        <article>
+            <span>En attente</span>
+            <strong>{{dashboard.pendingApplications}}</strong>
+        </article>
+        <article>
+            <span>Acceptées</span>
+            <strong>{{dashboard.acceptedApplications}}</strong>
+        </article>
+        <article>
+            <span>Refusées</span>
+            <strong>{{dashboard.rejectedApplications}}</strong>
+        </article>
+    </section>
+    <section *ngIf="dashboard" class="panel">
+        <h2>Activité récente</h2>
+        <div *ngFor="let notification of dashboard.recentNotifications" class="activity">
+            <strong>{{notification.type}}</strong>
+            <span>{{notification.message}}</span>
+        </div>
+        <p *ngIf="!dashboard.recentNotifications.length">Aucune activité récente.</p>
+    </section>
+</main>

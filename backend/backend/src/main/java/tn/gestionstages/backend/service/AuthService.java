@@ -28,19 +28,22 @@ public class AuthService {
 
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EmailOtpService emailOtpService;
 
     public AuthService(
             UserRepository userRepository,
             StudentRepository studentRepository,
             CompanyRepository companyRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            EmailOtpService emailOtpService) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.companyRepository = companyRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.emailOtpService = emailOtpService;
     }
 
     @Transactional
@@ -84,6 +87,7 @@ public class AuthService {
         );
         user.setRole(request.role());
         user.setEnabled(true);
+        user.setEmailVerified(false);
 
         AppUser savedUser = userRepository.save(user);
 
@@ -104,7 +108,7 @@ public class AuthService {
 
             companyRepository.save(company);
         }
-
+        emailOtpService.createAndSend(savedUser);
         return new UserResponse(
                 savedUser.getId(),
                 savedUser.getFullName(),
@@ -131,6 +135,23 @@ public class AuthService {
             throw new BadCredentialsException(
                     "Email ou mot de passe incorrect"
             );
+        }
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Votre adresse email doit être vérifiée avant la connexion"
+            );
+        }
+        if (user.getRole() == Role.COMPANY) {
+            boolean approved = companyRepository.findByUserId(user.getId())
+                    .map(Company::isVerified)
+                    .orElse(false);
+            if (!approved) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Votre entreprise doit être approuvée par l'administrateur"
+                );
+            }
         }
 
         String token = jwtService.generateToken(

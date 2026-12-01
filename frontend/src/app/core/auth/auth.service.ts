@@ -34,6 +34,11 @@ export interface AuthResponse {
   role: UserRole;
 }
 
+export interface VerifyEmailRequest { email: string; otp: string; }
+export interface ResendOtpRequest { email: string; }
+export interface AuthMessageResponse { message: string; emailVerified: boolean; }
+export interface VerificationStatusResponse { exists: boolean; emailVerified: boolean; resendAvailableInSeconds: number; }
+
 @Injectable({
   providedIn: 'root'
 })
@@ -70,6 +75,18 @@ export class AuthService {
         );
       })
     );
+  }
+
+  verifyEmail(request: VerifyEmailRequest): Observable<AuthMessageResponse> {
+    return this.http.post<AuthMessageResponse>(`${this.apiUrl}/verify-email`, request);
+  }
+
+  resendOtp(request: ResendOtpRequest): Observable<AuthMessageResponse> {
+    return this.http.post<AuthMessageResponse>(`${this.apiUrl}/resend-otp`, request);
+  }
+
+  getVerificationStatus(email: string): Observable<VerificationStatusResponse> {
+    return this.http.get<VerificationStatusResponse>(`${this.apiUrl}/verification-status`, { params: { email } });
   }
 
   getToken(): string | null {

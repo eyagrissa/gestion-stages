@@ -1,12 +1,20 @@
 package tn.gestionstages.backend.entity;
 
-import tn.gestionstages.backend.enums.Role;
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import tn.gestionstages.backend.enums.Role;
 
 @Entity
 @Table(name = "users")
@@ -37,6 +45,9 @@ public class AppUser {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
 
     @PrePersist
     protected void onCreate() {

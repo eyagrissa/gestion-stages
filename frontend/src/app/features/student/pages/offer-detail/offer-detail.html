@@ -1,0 +1,10 @@
+<main class="offer-detail">
+  <a routerLink="/student/catalog" class="back">← Retour au catalogue</a>
+  <div *ngIf="loading" class="state">Chargement…</div><div *ngIf="error && !offer" class="state error">{{ error }}</div>
+  <article *ngIf="offer" class="content">
+    <header><div><p class="eyebrow">{{ offer.domain || 'Stage' }}</p><h1>{{ offer.title }}</h1><h2>{{ offer.companyName }}</h2></div><span class="badge">{{ offer.internshipType || 'Stage' }}</span></header>
+    <section class="meta"><div><span>Localisation</span><strong>{{ offer.location }}</strong></div><div><span>Durée</span><strong>{{ offer.duration || 'À préciser' }}</strong></div><div><span>Début</span><strong>{{ offer.startDate || 'À convenir' }}</strong></div><div><span>Candidature jusqu’au</span><strong>{{ offer.applicationDeadline || 'Non définie' }}</strong></div></section>
+    <section class="sections"><div><h3>Description</h3><p>{{ offer.description }}</p></div><div><h3>Compétences demandées</h3><p>{{ offer.requiredSkills || 'Non spécifiées' }}</p></div></section>
+    <section class="apply"><h3>Postuler à cette offre</h3><label>Lettre de motivation<textarea [(ngModel)]="coverLetter" rows="5"></textarea></label><p class="cv-info">Le CV enregistré dans votre profil sera automatiquement joint à votre candidature.</p><button [disabled]="applying" (click)="apply()">{{ applying?'Envoi…':'Envoyer ma candidature' }}</button><p class="success" *ngIf="message">{{ message }}</p><p class="error" *ngIf="error">{{ error }}</p></section>
+  </article>
+</main>

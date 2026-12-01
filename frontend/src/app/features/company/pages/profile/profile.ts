@@ -19,6 +19,7 @@ export class Profile implements OnInit {
 
   loading = false;
   saving = false;
+  uploadingLogo = false;
   errorMessage = '';
   successMessage = '';
   verified = false;
@@ -90,6 +91,28 @@ export class Profile implements OnInit {
           'Erreur lors de la mise à jour du profil.';
         this.saving = false;
       }
+    });
+  }
+
+  uploadLogo(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg','image/png'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      this.errorMessage = 'Sélectionnez un JPG ou PNG de 10 Mo maximum.';
+      input.value = '';
+      return;
+    }
+    this.uploadingLogo=true; this.errorMessage=''; this.successMessage='';
+    this.companyService.uploadLogo(file).subscribe({
+      next: result => {
+        this.profile.logoUrl=result.documentId;
+        this.companyService.updateMyProfile(this.profile).subscribe({
+          next: response => { this.profile.logoUrl=response.logoUrl||''; this.successMessage='Logo téléversé et enregistré.'; this.uploadingLogo=false; input.value=''; },
+          error: () => { this.errorMessage='Le logo a été téléversé mais son association au profil a échoué.'; this.uploadingLogo=false; }
+        });
+      },
+      error: () => { this.errorMessage='Impossible de téléverser le logo.'; this.uploadingLogo=false; }
     });
   }
 }

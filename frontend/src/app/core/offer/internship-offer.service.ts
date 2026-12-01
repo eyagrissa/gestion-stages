@@ -24,6 +24,14 @@ export interface InternshipOfferResponse
   updatedAt: string;
 }
 
+export interface OfferPage {
+  content: InternshipOfferResponse[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -79,5 +87,34 @@ export class InternshipOfferService {
     return this.http.delete<void>(
       `${this.apiUrl}/${id}`
     );
+  }
+
+  getPublishedOffers(): Observable<InternshipOfferResponse[]> {
+    return this.http.get<InternshipOfferResponse[]>(this.apiUrl);
+  }
+
+  searchOffers(filters: {
+    keyword?: string;
+    company?: string;
+    location?: string;
+    internshipType?: string;
+    domain?: string;
+    duration?: string;
+    sort?: string;
+    page?: number;
+  }): Observable<OfferPage> {
+    const params: Record<string, string> = {
+      page: String(filters.page ?? 0),
+      size: '12'
+    };
+    if (filters.keyword) params['keyword'] = filters.keyword;
+    if (filters.company) params['company'] = filters.company;
+    if (filters.location) params['location'] = filters.location;
+    if (filters.internshipType) params['internshipType'] = filters.internshipType;
+    if (filters.domain) params['domain'] = filters.domain;
+    if (filters.duration) params['duration'] = filters.duration;
+    if (filters.sort) params['sort'] = filters.sort;
+
+    return this.http.get<OfferPage>(`${this.apiUrl}/search`, { params });
   }
 }

@@ -1,0 +1,24 @@
+<main class="catalog">
+  <header><p class="eyebrow">Opportunités</p><h1>Catalogue des offres</h1></header>
+  <section class="filters">
+    <input [(ngModel)]="keyword" placeholder="Mot-clé" (keyup.enter)="pageNumber=0; load()">
+    <input [(ngModel)]="company" placeholder="Entreprise">
+    <input [(ngModel)]="location" placeholder="Localisation">
+    <select [(ngModel)]="internshipType"><option value="">Type de stage</option><option>PFE</option><option>Summer internship</option><option>Alternance</option></select>
+    <input [(ngModel)]="domain" placeholder="Domaine">
+    <input [(ngModel)]="duration" placeholder="Durée">
+    <select [(ngModel)]="sort"><option value="recent">Plus récent</option><option value="title">Titre A–Z</option></select>
+    <button (click)="pageNumber=0; load()">Rechercher</button><button class="secondary" (click)="reset()">Réinitialiser</button>
+  </section>
+  <div *ngIf="loading" class="state">Chargement…</div>
+  <div *ngIf="error" class="state error">{{ error }}</div>
+  <section *ngIf="page && !loading" class="offer-grid">
+    <article *ngFor="let offer of page.content" class="offer-card">
+      <div class="offer-top"><span>{{ offer.domain || 'Stage' }}</span><span>{{ offer.duration || 'Durée à préciser' }}</span></div>
+      <h2>{{ offer.title }}</h2><p class="company">{{ offer.companyName }}</p><p>{{ offer.location }} · Fin des candidatures : {{ offer.applicationDeadline || 'Non définie' }}</p>
+      <a [routerLink]="['/student/offers', offer.id]">Voir l’offre</a>
+    </article>
+    <div *ngIf="page.content.length===0" class="state empty-full">Aucune offre ne correspond à vos critères.</div>
+  </section>
+  <nav *ngIf="page && page.totalPages>1" class="pagination"><button [disabled]="page.number===0" (click)="go(page.number-1)">Précédent</button><span>Page {{ page.number+1 }} / {{ page.totalPages }}</span><button [disabled]="page.number+1>=page.totalPages" (click)="go(page.number+1)">Suivant</button></nav>
+</main>

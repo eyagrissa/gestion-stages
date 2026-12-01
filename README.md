@@ -53,3 +53,14 @@ cd frontend && npm run build
 ```
 
 Documentation détaillée dans `docs/`.
+
+## Nouveaux paramètres optionnels
+
+- `SPRING_FLYWAY_ENABLED=true`
+- `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true`
+- `APP_FILES_STORAGE_DIR=./uploads`
+- `APP_FILES_MAX_SIZE=10485760`
+- `APP_MAIL_ENABLED=false`
+- `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`
+
+Les fichiers restent hors du répertoire public. Un serveur SMTP absent ne bloque pas l’application.

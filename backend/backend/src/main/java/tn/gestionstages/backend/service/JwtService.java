@@ -1,15 +1,17 @@
 package tn.gestionstages.backend.service;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import java.util.Date;
+
+import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
-import java.util.Date;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class JwtService {
@@ -65,5 +67,20 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    @PostConstruct
+    public void validateJwtSecret() {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("APP_JWT_SECRET est obligatoire");
+        }
+        try {
+            byte[] bytes = Decoders.BASE64.decode(secret);
+            if (bytes.length < 32) {
+                throw new IllegalStateException("APP_JWT_SECRET doit représenter au moins 32 octets");
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("APP_JWT_SECRET doit être encodé en Base64 valide", e);
+        }
     }
 }

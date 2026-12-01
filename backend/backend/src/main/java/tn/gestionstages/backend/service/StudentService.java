@@ -28,15 +28,18 @@ public class StudentService {
     private final InternshipApplicationRepository applicationRepository;
     private final InternshipOfferRepository offerRepository;
     private final NotificationRepository notificationRepository;
+    private final DocumentService documentService;
 
     public StudentService(StudentRepository studentRepository,
                           InternshipApplicationRepository applicationRepository,
                           InternshipOfferRepository offerRepository,
-                          NotificationRepository notificationRepository) {
+                          NotificationRepository notificationRepository,
+                          DocumentService documentService) {
         this.studentRepository = studentRepository;
         this.applicationRepository = applicationRepository;
         this.offerRepository = offerRepository;
         this.notificationRepository = notificationRepository;
+        this.documentService = documentService;
     }
 
     private Student getStudent(AppUser user) {
@@ -68,6 +71,9 @@ public class StudentService {
     ) {
 
         Student student = getStudent(user);
+
+        // A profile can reference only a CV owned by its authenticated student.
+        documentService.validateStudentCv(user.getId(), request.cvUrl());
 
         student.setUniversity(request.university());
         student.setSpecialization(request.specialization());

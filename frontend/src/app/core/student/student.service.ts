@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { InternshipOfferResponse } from '../offer/internship-offer.service';
 
 export interface StudentProfile {
   id: number;
@@ -24,6 +25,15 @@ export interface StudentProfileUpdate {
   cvUrl: string;
   linkedinUrl: string;
   githubUrl: string;
+}
+
+export interface StudentDashboard {
+  totalApplications: number;
+  pendingApplications: number;
+  acceptedApplications: number;
+  rejectedApplications: number;
+  recentOffers: InternshipOfferResponse[];
+  recentNotifications: Array<{ id: number; type: string; message: string; resourceUrl: string; read: boolean; createdAt: string }>;
 }
 
 @Injectable({
@@ -59,5 +69,20 @@ export class StudentService {
       profile,
       { headers: this.getHeaders() }
     );
+  }
+
+  uploadCv(file: File): Observable<{ documentId: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<{ documentId: string }>(
+      'http://localhost:8080/api/documents/upload/cv',
+      formData,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getDashboard(): Observable<StudentDashboard> {
+    return this.http.get<StudentDashboard>(`${this.apiUrl}/dashboard`);
   }
 }

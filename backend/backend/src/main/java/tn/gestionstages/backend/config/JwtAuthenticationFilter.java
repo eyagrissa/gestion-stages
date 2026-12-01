@@ -1,3 +1,4 @@
+
 package tn.gestionstages.backend.config;
 
 import java.io.IOException;
@@ -33,7 +34,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-
         String path = request.getServletPath();
 
         return path.startsWith("/api/auth/")
@@ -55,44 +55,64 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
+        String email;
 
+        // 1. Validate the JWT
         try {
-            String email = jwtService.extractEmail(token);
+            email = jwtService.extractEmail(token);
 
-            if (email != null
-                    && SecurityContextHolder.getContext()
-                            .getAuthentication() == null) {
-
-                AppUser user = userRepository.findByEmail(email)
-                        .orElse(null);
-
-                if (user != null
-                        && user.isEnabled()
-                        && jwtService.isTokenValid(token, email)) {
-
-                    var authentication
-                            = new UsernamePasswordAuthenticationToken(
-                                    user,
-                                    null,
-                                    List.of(new SimpleGrantedAuthority(
-                                            "ROLE_" + user.getRole().name()
-                                    ))
-                            );
-
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
-
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
-                }
+            if (email == null || !jwtService.isTokenValid(token, email)) {
+                rejectUnauthorized(response, "Jeton invalide ou expiré");
+                return;
             }
 
         } catch (Exception e) {
-            SecurityContextHolder.clearContext();
+            rejectUnauthorized(response, "Jeton invalide");
+            return;
         }
 
+        // 2. Load and verify the authenticated user
+        AppUser user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null || !user.isEnabled() || !user.isEmailVerified()) {
+            rejectUnauthorized(response,
+                    "Jeton invalide ou compte désactivé");
+            return;
+        }
+
+        // 3. Set the security context using the database role
+        var authentication = new UsernamePasswordAuthenticationToken(
+                user,
+                null,
+                List.of(new SimpleGrantedAuthority(
+                        "ROLE_" + user.getRole().name()
+                ))
+        );
+
+        authentication.setDetails(
+                new WebAuthenticationDetailsSource()
+                        .buildDetails(request)
+        );
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        // 4. Execute the request OUTSIDE the JWT try/catch
         filterChain.doFilter(request, response);
+    }
+
+    private void rejectUnauthorized(
+            HttpServletResponse response,
+            String message) throws IOException {
+
+        SecurityContextHolder.clearContext();
+
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(
+                "{\"status\":401,\"error\":\"Unauthorized\",\"message\":\""
+                        + message + "\"}"
+        );
     }
 }

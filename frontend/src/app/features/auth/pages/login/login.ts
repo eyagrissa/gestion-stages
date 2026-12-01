@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -72,6 +71,11 @@ export class Login {
       },
       error: (error) => {
         this.isLoading = false;
+        if (error.status === 403) {
+          sessionStorage.setItem('stagia_pending_email', this.email.trim().toLowerCase());
+          this.router.navigate(['/verify-email'], { queryParams: { email: this.email.trim().toLowerCase() } });
+          return;
+        }
         this.errorMessage =
           error.error?.message || 'Email ou mot de passe incorrect.';
       }

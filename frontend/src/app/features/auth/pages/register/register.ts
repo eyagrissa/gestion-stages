@@ -88,12 +88,11 @@ export class Register {
     this.authService.register(request).subscribe({
       next: () => {
         this.isLoading = false;
-        this.successMessage =
-          'Votre compte a été créé avec succès !';
-
+        this.successMessage = 'Compte créé. Vérifiez votre adresse email.';
+        sessionStorage.setItem('stagia_pending_email', this.email.trim().toLowerCase());
         setTimeout(() => {
-          this.router.navigate(['/login']);
-        }, 900);
+          this.router.navigate(['/verify-email'], { queryParams: { email: this.email.trim().toLowerCase() } });
+        }, 300);
       },
 
       error: (error) => {

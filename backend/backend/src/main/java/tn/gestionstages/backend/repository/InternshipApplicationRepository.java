@@ -27,4 +27,13 @@ public interface InternshipApplicationRepository
     long countByOfferCompanyId(Long companyId);
 
     long countByOfferCompanyIdAndStatus(Long companyId, ApplicationStatus status);
+
+    List<InternshipApplication> findByOfferCompanyUserId(Long userId);
+
+    boolean existsByCvUrlAndOfferCompanyUserId(String cvUrl, Long userId);
+
+
+
+
+
 }

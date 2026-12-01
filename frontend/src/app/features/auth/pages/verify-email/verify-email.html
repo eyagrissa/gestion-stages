@@ -1,0 +1,24 @@
+<main class="verify-page">
+  <section class="verify-card">
+    <a routerLink="/" class="brand">STAGIA</a>
+    <p class="eyebrow">Sécurité du compte</p>
+    <h1>Vérifiez votre adresse email</h1>
+    <p class="intro">Nous avons envoyé un code à 6 chiffres à <strong>{{ maskedEmail }}</strong>. Le code expire dans 5 minutes.</p>
+
+    <div *ngIf="error" class="message error">{{ error }}</div>
+    <div *ngIf="success" class="message success">{{ success }}</div>
+
+    <label for="otp">Code de vérification</label>
+    <input id="otp" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" [ngModel]="otp" (ngModelChange)="otp=$event.replace(/\D/g,'').slice(0,6)" (paste)="onPaste($event)" placeholder="000000">
+
+    <button class="primary" [disabled]="loading || otp.length !== 6" (click)="verify()">{{ loading ? 'Vérification…' : 'Vérifier mon adresse' }}</button>
+
+    <div class="resend">
+      <span>Vous n’avez rien reçu ?</span>
+      <button type="button" [disabled]="countdown > 0 || resending" (click)="resend()">
+        {{ resending ? 'Envoi…' : countdown > 0 ? ('Renvoyer dans ' + countdown + ' s') : 'Renvoyer le code' }}
+      </button>
+    </div>
+    <a routerLink="/login" class="login-link">Retour à la connexion</a>
+  </section>
+</main>

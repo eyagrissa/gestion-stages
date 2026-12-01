@@ -1,5 +1,21 @@
 package tn.gestionstages.backend.controller;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
 import tn.gestionstages.backend.dto.InternshipApplicationRequest;
 import tn.gestionstages.backend.dto.InternshipApplicationResponse;
 import tn.gestionstages.backend.entity.AppUser;
@@ -7,16 +23,6 @@ import tn.gestionstages.backend.entity.InternshipApplication;
 import tn.gestionstages.backend.enums.ApplicationStatus;
 import tn.gestionstages.backend.enums.Role;
 import tn.gestionstages.backend.service.InternshipApplicationService;
-
-import jakarta.validation.Valid;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/applications")
@@ -116,5 +122,21 @@ public class InternshipApplicationController {
 
         return ResponseEntity.ok(
                 InternshipApplicationResponse.from(application));
+    }
+
+    // Company views all applications received by the company
+    @GetMapping("/company")
+    public ResponseEntity<List<InternshipApplicationResponse>> getCompanyApplications(
+            @AuthenticationPrincipal AppUser user) {
+
+        requireRole(user, Role.COMPANY);
+
+        List<InternshipApplicationResponse> applications =
+                applicationService.getCompanyApplications(user.getId())
+                        .stream()
+                        .map(InternshipApplicationResponse::from)
+                        .toList();
+
+        return ResponseEntity.ok(applications);
     }
 }

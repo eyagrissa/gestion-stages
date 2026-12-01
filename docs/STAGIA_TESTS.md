@@ -1,16 +1,12 @@
 # Tests STAGIA
 
-## Résultats exécutés
+## Résultats vérifiés — 1 décembre 2026
 
 ### Backend
-- `./gradlew test` : succès avec les variables PostgreSQL locales configurées.
-- `./gradlew build` : succès.
-- Test disponible: contexte Spring Boot `BackendApplicationTests`.
-- Le test initial échouait avec les valeurs de défaut non configurées; il a été relancé avec les identifiants locaux existants.
+- `./gradlew clean build` : succès avec H2 de test isolé.
 
 ### Frontend
-- `npm run build` : succès.
-- Quatre avertissements de budget CSS de composants dépassés, sans erreur de compilation.
+- `npm run build` : succès, quatre avertissements de budget CSS non bloquants.
 
 ### Intégration
 - PostgreSQL 5432 : disponible.
@@ -26,3 +22,9 @@
 - Tests JWT absent/invalide/mauvais rôle.
 - Upload de CV réel.
 - Responsive sur plusieurs périphériques.
+
+## Non exécutés dans cette session
+- MockMvc
+- E2E navigateur
+- Capture responsive multi-appareil
+- Intégration PostgreSQL live

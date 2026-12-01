@@ -14,9 +14,11 @@ import tn.gestionstages.backend.repository.NotificationRepository;
 @Service
 public class NotificationService {
     private final NotificationRepository notificationRepository;
+    private final EmailService emailService;
 
-    public NotificationService(NotificationRepository notificationRepository) {
+    public NotificationService(NotificationRepository notificationRepository, EmailService emailService) {
         this.notificationRepository = notificationRepository;
+        this.emailService = emailService;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +57,8 @@ public class NotificationService {
         notification.setType(type);
         notification.setMessage(message);
         notification.setResourceUrl(resourceUrl);
-        return notificationRepository.save(notification);
+        Notification saved = notificationRepository.save(notification);
+        emailService.send(user, "Notification STAGIA — " + type, message);
+        return saved;
     }
 }

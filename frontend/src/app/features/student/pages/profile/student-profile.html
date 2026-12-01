@@ -83,12 +83,21 @@
       <h2>Documents et réseaux professionnels</h2>
 
       <div class="form-group">
-        <label>URL du CV</label>
+        <label for="cvFile">Mon CV (PDF, 10 Mo maximum)</label>
         <input
-          type="url"
-          name="cvUrl"
-          [(ngModel)]="profile.cvUrl"
-          placeholder="https://...">
+          id="cvFile"
+          type="file"
+          accept="application/pdf,.pdf"
+          (change)="uploadCv($event)"
+          [disabled]="uploadingCv">
+
+        <p *ngIf="profile.cvUrl" class="success">
+          Un CV est enregistré dans votre profil.
+        </p>
+        <p *ngIf="!profile.cvUrl">
+          Aucun CV enregistré pour le moment.
+        </p>
+        <p *ngIf="uploadingCv">Téléversement du CV en cours...</p>
       </div>
 
       <div class="form-group">

@@ -1,6 +1,6 @@
 # Progression STAGIA
 
-Dernière mise à jour: 25 novembre 2026.
+Dernière mise à jour: 1 décembre 2026.
 
 ## Terminé
 - Audit complet et plan d'implémentation créés.
@@ -18,6 +18,11 @@ Dernière mise à jour: 25 novembre 2026.
 - Backend courant démarré temporairement sur le port 8081 et sondé avec succès.
 - PostgreSQL 5432 vérifié disponible.
 - Port 8080 confirmé occupé par un processus provenant de `/home/eya/gestion-stages (copie)`, donc non remplacé.
+- Dashboard, catalogue, détail, candidatures et suivi étudiant Angular implémentés.
+- Dashboard et candidatures reçues entreprise implémentés; profils/offres conservés.
+- Administration Angular remplacée le placeholder.
+- Flyway, recherche paginée, workflow candidatures, documents privés, email optionnel et dossier de stage backend ajoutés.
+- Builds backend/frontend finalisés avec succès.
 
 ## Limitations restantes
 - Upload binaire CV, logo et lettre non implémenté: seuls les URL textuels sont disponibles.

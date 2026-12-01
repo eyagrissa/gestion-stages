@@ -28,17 +28,20 @@ public class InternshipApplicationService {
     private final InternshipOfferRepository offerRepository;
     private final CompanyRepository companyRepository;
     private final NotificationService notificationService;
+    private final DocumentService documentService;
 
     public InternshipApplicationService(InternshipApplicationRepository applicationRepository,
                                         StudentRepository studentRepository,
                                         InternshipOfferRepository offerRepository,
                                         CompanyRepository companyRepository,
-                                        NotificationService notificationService) {
+                                        NotificationService notificationService,
+                                        DocumentService documentService) {
         this.applicationRepository = applicationRepository;
         this.studentRepository = studentRepository;
         this.offerRepository = offerRepository;
         this.companyRepository = companyRepository;
         this.notificationService = notificationService;
+        this.documentService = documentService;
     }
 
     // Retrieve the student profile of the authenticated user
@@ -88,12 +91,10 @@ public class InternshipApplicationService {
         application.setOffer(offer);
         application.setCoverLetter(request.coverLetter());
 
-        String cvUrl = request.cvUrl();
-
-        if (cvUrl == null || cvUrl.isBlank()) {
-            cvUrl = student.getCvUrl();
-        }
-
+        // The CV attached to an application always comes from the student's profile.
+        // Never trust a CV path supplied separately by the browser.
+        String cvUrl = student.getCvUrl();
+        documentService.validateStudentCv(userId, cvUrl);
         application.setCvUrl(cvUrl);
         application.setStatus(ApplicationStatus.PENDING);
         applicationRepository.save(application);
@@ -195,10 +196,32 @@ public class InternshipApplicationService {
                     "A withdrawn application cannot be updated");
         }
 
+        ApplicationStatus current = application.getStatus();
+        boolean allowedTransition =
+                (current == ApplicationStatus.PENDING
+                        && (newStatus == ApplicationStatus.REVIEWING
+                            || newStatus == ApplicationStatus.ACCEPTED
+                            || newStatus == ApplicationStatus.REJECTED))
+                || (current == ApplicationStatus.REVIEWING
+                        && (newStatus == ApplicationStatus.ACCEPTED
+                            || newStatus == ApplicationStatus.REJECTED));
+
+        if (!allowedTransition) {
+            throw new IllegalStateException(
+                    "Transition de statut non autorisée: " + current + " vers " + newStatus);
+        }
+
         application.setStatus(newStatus);
         notificationService.create(application.getStudent().getUser(), "APPLICATION_STATUS",
             "Le statut de votre candidature pour " + application.getOffer().getTitle()
                 + " est maintenant " + newStatus + ".", "/student/applications");
         return applicationRepository.save(application);
+    }
+
+    // Get all applications received by the company
+    @Transactional(readOnly = true)
+    public List<InternshipApplication> getCompanyApplications(Long userId) {
+        getCompany(userId);
+        return applicationRepository.findByOfferCompanyUserId(userId);
     }
 }
