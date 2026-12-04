@@ -39,7 +39,7 @@ public class InternshipOfferController {
     }
 
     private void requireCompany(AppUser user) {
-        if (user.getRole() != Role.COMPANY) {
+        if (user == null || user.getRole() != Role.COMPANY) {
             throw new AccessDeniedException(
                     "Only companies can manage internship offers");
         }

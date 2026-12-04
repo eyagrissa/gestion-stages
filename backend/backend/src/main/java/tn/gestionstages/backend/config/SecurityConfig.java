@@ -54,7 +54,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/offers", "/api/offers/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/offers/my").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/offers/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/students/**").hasRole("STUDENT")
                 .requestMatchers("/api/companies/**").hasRole("COMPANY")
@@ -62,7 +63,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/notifications/**").authenticated()
                 .requestMatchers("/api/offers/**").authenticated()
                 .requestMatchers("/api/applications/**").authenticated()
-                .requestMatchers("/api/internships/**").authenticated()
+                .requestMatchers("/api/internships/**").hasAnyRole("STUDENT", "COMPANY", "ADMIN")
                 .anyRequest().authenticated())
             .exceptionHandling(exceptions -> exceptions
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

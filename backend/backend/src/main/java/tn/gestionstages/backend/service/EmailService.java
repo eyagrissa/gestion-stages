@@ -14,7 +14,7 @@ import tn.gestionstages.backend.entity.AppUser;
 
 @Service
 public class EmailService {
-    @Value("${MAIL_FROM:no-reply@stagia.local}")
+    @Value("${app.mail.from:no-reply@stagia.local}")
     private String mailFrom;
 
     private final ObjectProvider<JavaMailSender> mailSenderProvider;

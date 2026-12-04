@@ -1,4 +1,3 @@
-
 package tn.gestionstages.backend.config;
 
 import java.io.IOException;
@@ -50,7 +49,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write(
+                    "{\"status\":401,\"error\":\"Unauthorized\",\"message\":\""
+                            + "Jeton invalide ou expiré" + "\"}"
+            );
             return;
         }
 
@@ -96,6 +101,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         SecurityContextHolder.getContext()
                 .setAuthentication(authentication);
+        response.setHeader("X-STAGIA-JWT-Authenticated", "true");
 
         // 4. Execute the request OUTSIDE the JWT try/catch
         filterChain.doFilter(request, response);
@@ -106,6 +112,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String message) throws IOException {
 
         SecurityContextHolder.clearContext();
+        response.setHeader("X-STAGIA-JWT-Rejected", "true");
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json");
