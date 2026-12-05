@@ -2,7 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
-export type UserRole = 'STUDENT' | 'COMPANY' | 'ADMIN';
+export type UserRole =
+  | 'STUDENT'
+  | 'COMPANY'
+  | 'ADMIN'
+  | 'DEPARTMENT_HEAD'
+  | 'SECRETARY'
+  | 'DIRECTOR'
+  | 'SUPERVISOR';
 export type RegistrationRole = 'STUDENT' | 'COMPANY';
 
 export interface RegisterRequest {
@@ -87,6 +94,18 @@ export class AuthService {
 
   getVerificationStatus(email: string): Observable<VerificationStatusResponse> {
     return this.http.get<VerificationStatusResponse>(`${this.apiUrl}/verification-status`, { params: { email } });
+  }
+
+  forgotPassword(email: string): Observable<AuthMessageResponse> {
+    return this.http.post<AuthMessageResponse>(`${this.apiUrl}/forgot-password`, { email });
+  }
+
+  resetPassword(payload: { email: string; otp: string; newPassword: string }): Observable<AuthMessageResponse> {
+    return this.http.post<AuthMessageResponse>(`${this.apiUrl}/reset-password`, payload);
+  }
+
+  getDevOtp(email: string): Observable<{ devOtp: string }> {
+    return this.http.get<{ devOtp: string }>(`${this.apiUrl}/dev-otp`, { params: { email } });
   }
 
   getToken(): string | null {

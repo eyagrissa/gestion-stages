@@ -83,11 +83,11 @@
       <h2>Documents et réseaux professionnels</h2>
 
       <div class="form-group">
-        <label for="cvFile">Mon CV (PDF, 10 Mo maximum)</label>
+        <label for="cvFile">Mon CV (PDF ou Word .doc/.docx, 10 Mo maximum)</label>
         <input
           id="cvFile"
           type="file"
-          accept="application/pdf,.pdf"
+          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           (change)="uploadCv($event)"
           [disabled]="uploadingCv">
 

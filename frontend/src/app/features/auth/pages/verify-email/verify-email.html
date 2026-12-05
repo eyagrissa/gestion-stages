@@ -1,24 +1,45 @@
 <main class="verify-page">
-  <section class="verify-card">
-    <a routerLink="/" class="brand">STAGIA</a>
-    <p class="eyebrow">Sécurité du compte</p>
-    <h1>Vérifiez votre adresse email</h1>
-    <p class="intro">Nous avons envoyé un code à 6 chiffres à <strong>{{ maskedEmail }}</strong>. Le code expire dans 5 minutes.</p>
+  <section class="verify-card sf-glass-card sf-animate-in">
+    <a routerLink="/" class="brand">
+      <span class="orb">S</span>
+      <span>StageFlow</span>
+    </a>
+    <span class="sf-eyebrow">Vérification par code email</span>
+    <h1>Confirmez votre adresse email</h1>
+    <p class="intro">
+      Nous avons envoyé un code simple à 6 chiffres à <strong>{{ maskedEmail }}</strong>.
+      Ce code est valable <strong>10 minutes</strong>.
+    </p>
 
-    <div *ngIf="error" class="message error">{{ error }}</div>
-    <div *ngIf="success" class="message success">{{ success }}</div>
+    <div *ngIf="error" class="sf-alert-error">{{ error }}</div>
+    <div *ngIf="success" class="sf-alert-success">{{ success }}</div>
+    <div *ngIf="devOtp" class="sf-alert-success">
+      Mode local sans SMTP — Code de vérification : <strong>{{ devOtp }}</strong>
+    </div>
 
-    <label for="otp">Code de vérification</label>
-    <input id="otp" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" [ngModel]="otp" (ngModelChange)="otp=$event.replace(/\D/g,'').slice(0,6)" (paste)="onPaste($event)" placeholder="000000">
+    <label for="otp">Code à 6 chiffres</label>
+    <input
+      id="otp"
+      class="sf-input otp-input"
+      type="text"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength="6"
+      [ngModel]="otp"
+      (ngModelChange)="otp=$event.replace(/\D/g,'').slice(0,6)"
+      (paste)="onPaste($event)"
+      placeholder="• • • • • •">
 
-    <button class="primary" [disabled]="loading || otp.length !== 6" (click)="verify()">{{ loading ? 'Vérification…' : 'Vérifier mon adresse' }}</button>
+    <button class="sf-btn-rainbow verify-btn" [disabled]="loading || otp.length !== 6" (click)="verify()">
+      {{ loading ? 'Vérification…' : 'Valider mon compte' }}
+    </button>
 
     <div class="resend">
       <span>Vous n’avez rien reçu ?</span>
-      <button type="button" [disabled]="countdown > 0 || resending" (click)="resend()">
+      <button type="button" class="resend-btn" [disabled]="countdown > 0 || resending" (click)="resend()">
         {{ resending ? 'Envoi…' : countdown > 0 ? ('Renvoyer dans ' + countdown + ' s') : 'Renvoyer le code' }}
       </button>
     </div>
-    <a routerLink="/login" class="login-link">Retour à la connexion</a>
+    <a routerLink="/login" class="login-link">← Retour à la connexion</a>
   </section>
 </main>

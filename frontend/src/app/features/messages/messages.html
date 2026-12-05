@@ -1,0 +1,98 @@
+<main class="msg-page sf-animate-in">
+  <header class="sf-glass-card head">
+    <div>
+      <span class="sf-eyebrow">Communication ISET Sousse</span>
+      <h1>Messagerie & <span class="sf-rainbow-text">Support Technique</span></h1>
+    </div>
+    <div class="quick-support">
+      <button type="button" class="sf-btn-pastel" (click)="contactSupport('SECRETARY')">🏛 Scolarité</button>
+      <button type="button" class="sf-btn-pastel" (click)="contactSupport('DEPARTMENT_HEAD')">🎓 Chef Dept</button>
+      <button type="button" class="sf-btn-pastel" (click)="contactSupport('ADMIN')">🛠 Équipe Technique</button>
+    </div>
+  </header>
+
+  <p *ngIf="message" class="sf-alert-success">{{ message }}</p>
+  <p *ngIf="error" class="sf-alert-error">{{ error }}</p>
+
+  <section class="msg-grid">
+    <form class="sf-glass-card compose" (ngSubmit)="send()">
+      <h2>Nouveau message</h2>
+
+      <label for="msg-to">Destinataire</label>
+      <select id="msg-to" class="sf-input" name="recipient" [(ngModel)]="selectedRecipientId">
+        <option *ngFor="let c of contacts" [ngValue]="c.id">
+          {{ c.fullName }} ({{ c.role }}) — {{ c.email }}
+        </option>
+      </select>
+
+      <label for="msg-sub">Objet</label>
+      <input id="msg-sub" class="sf-input" name="subject" [(ngModel)]="subject" placeholder="Ex : Question sur la convention de stage">
+
+      <label for="msg-body">Message</label>
+      <textarea id="msg-body" class="sf-input" name="content" rows="5" [(ngModel)]="content" placeholder="Écrivez votre message…"></textarea>
+
+      <button type="submit" class="sf-btn-rainbow" [disabled]="sending">
+        {{ sending ? 'Envoi…' : 'Envoyer le message →' }}
+      </button>
+    </form>
+
+    <div class="sf-glass-card inbox">
+      <h2>Boîte de réception & Envois ({{ messages.length }})</h2>
+      <div *ngIf="loading" class="empty">Chargement…</div>
+
+      <article
+        *ngFor="let m of messages"
+        class="msg-card"
+        [class.unread]="!m.readByRecipient && m.recipientId === myUserId"
+        (click)="openThread(m)">
+        <div class="msg-top">
+          <strong>{{ m.subject }}</strong>
+          <small>{{ m.sentAt | date:'dd/MM HH:mm' }}</small>
+        </div>
+        <div class="msg-meta">
+          <span>De : <b>{{ m.senderName }}</b> ({{ m.senderRole }})</span>
+          <span>À : <b>{{ m.recipientName }}</b> ({{ m.recipientRole }})</span>
+        </div>
+        <p>{{ m.content }}</p>
+        <span class="open-hint">💬 Cliquer pour ouvrir la discussion →</span>
+      </article>
+
+      <p *ngIf="!loading && !messages.length" class="empty">
+        Aucun message échangé. Utilisez les raccourcis ci-dessus pour contacter la scolarité ou l’équipe technique.
+      </p>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE TINY CHAT POPUP WINDOW -->
+  <aside class="chat-popup sf-glass-card sf-animate-in" *ngIf="activeMessage">
+    <div class="chat-head">
+      <div>
+        <small>Discussion directe</small>
+        <strong>{{ activePeerName }}</strong>
+      </div>
+      <button type="button" class="close-chat" (click)="activeMessage = null" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="chat-body">
+      <div
+        *ngFor="let item of threadMessages"
+        class="bubble"
+        [class.mine]="item.senderId === myUserId">
+        <small class="bubble-sub">{{ item.subject }} · {{ item.sentAt | date:'HH:mm' }}</small>
+        <p>{{ item.content }}</p>
+      </div>
+    </div>
+
+    <form class="chat-reply" (ngSubmit)="sendReply()">
+      <input
+        class="sf-input"
+        name="replyText"
+        [(ngModel)]="replyText"
+        placeholder="Écrire une réponse…"
+        autocomplete="off">
+      <button type="submit" class="sf-btn-rainbow" [disabled]="replying || !replyText.trim()">
+        {{ replying ? '…' : 'Envoyer' }}
+      </button>
+    </form>
+  </aside>
+</main>

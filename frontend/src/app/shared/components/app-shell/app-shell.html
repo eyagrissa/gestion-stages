@@ -1,0 +1,75 @@
+<header class="sf-navbar">
+  <div class="sf-navbar-inner">
+    <a class="sf-brand" [routerLink]="homeRoute">
+      <span class="sf-brand-orb">S</span>
+      <span>StageFlow</span>
+    </a>
+
+    <nav class="sf-nav-links" [class.open]="mobileMenuOpen" aria-label="Navigation espace">
+      <a
+        *ngFor="let link of navLinks"
+        [routerLink]="link.route"
+        routerLinkActive="active"
+        (click)="mobileMenuOpen = false">
+        {{ link.label }}
+      </a>
+    </nav>
+
+    <div class="sf-nav-actions">
+      <div class="notif-wrap" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="notif-btn"
+          aria-label="Notifications"
+          (click)="toggleNotifications($event)">
+          <span>🔔</span>
+          <span class="notif-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </button>
+
+        <div class="notif-dropdown sf-glass-card" *ngIf="showNotifications">
+          <div class="notif-head">
+            <strong>Notifications</strong>
+            <button type="button" class="link-btn" *ngIf="unreadCount > 0" (click)="markAllRead()">
+              Tout marquer lu
+            </button>
+          </div>
+          <div class="notif-list">
+            <button
+              type="button"
+              class="notif-item"
+              *ngFor="let n of notifications"
+              [class.unread]="!n.read"
+              (click)="openNotification(n)">
+              <span class="notif-dot" *ngIf="!n.read"></span>
+              <div class="notif-body">
+                <strong>{{ n.type }}</strong>
+                <p>{{ n.message }}</p>
+              </div>
+            </button>
+            <p class="notif-empty" *ngIf="!notifications.length">Aucune notification pour le moment.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="user-pill" *ngIf="user">
+        <span class="user-avatar">{{ user.fullName.charAt(0).toUpperCase() }}</span>
+        <div class="user-meta">
+          <strong>{{ user.fullName }}</strong>
+          <small>{{ user.role }}</small>
+        </div>
+      </div>
+
+      <button type="button" class="sf-btn-pastel logout-btn" (click)="logout()">
+        Déconnexion
+      </button>
+
+      <button
+        type="button"
+        class="mobile-toggle"
+        aria-label="Menu"
+        (click)="mobileMenuOpen = !mobileMenuOpen">
+        ☰
+      </button>
+    </div>
+  </div>
+</header>

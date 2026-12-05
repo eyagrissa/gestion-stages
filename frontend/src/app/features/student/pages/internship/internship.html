@@ -1,1 +1,57 @@
-<main class="internship"><header><p>Espace étudiant</p><h1>Mon stage</h1></header><div *ngIf="loading" class="state">Chargement…</div><p *ngIf="error" class="error">{{error}}</p><p *ngIf="message" class="success">{{message}}</p><section *ngIf="record" class="record"><h2>{{record.offerTitle}}</h2><div class="timeline"><span [class.done]="record.status==='APPLICATION_ACCEPTED'||record.status==='INFORMATION_COMPLETED'||record.status==='SUPERVISOR_ASSIGNED'||record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Candidature acceptée</span><span [class.done]="record.status==='INFORMATION_COMPLETED'||record.status==='SUPERVISOR_ASSIGNED'||record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Informations</span><span [class.done]="record.status==='SUPERVISOR_ASSIGNED'||record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Encadrant</span><span [class.done]="record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Direction</span><span [class.done]="record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Soutenance</span><span [class.done]="record.status==='COMPLETED'">Décision</span></div><dl><dt>Encadrant</dt><dd>{{record.academicSupervisor||'Non assigné'}}</dd><dt>Validation direction</dt><dd>{{record.directorValidation||'En attente'}}</dd><dt>Président du jury</dt><dd>{{record.juryPresident||'Non renseigné'}}</dd><dt>Rapporteur</dt><dd>{{record.juryReporter||'Non renseigné'}}</dd><dt>Statut</dt><dd>{{record.status}}</dd></dl><div *ngIf="record.status==='APPLICATION_ACCEPTED'" class="form"><label>Informations nécessaires à mon stage<textarea [(ngModel)]="studentInformation" rows="6"></textarea></label><button (click)="save()">Enregistrer</button></div></section></main>
+<main class="internship sf-animate-in">
+  <header>
+    <span class="sf-eyebrow">Espace étudiant</span>
+    <h1>Mon dossier de stage</h1>
+  </header>
+
+  <div *ngIf="loading" class="state sf-glass-card">Chargement…</div>
+  <p *ngIf="error" class="sf-alert-error">{{ error }}</p>
+  <p *ngIf="message" class="sf-alert-success">{{ message }}</p>
+
+  <section *ngIf="record" class="record sf-glass-card">
+    <div class="record-head">
+      <h2>{{ record.offerTitle }}</h2>
+      <span class="badge">{{ record.status }}</span>
+    </div>
+
+    <div class="timeline">
+      <span [class.done]="record.status==='APPLICATION_ACCEPTED'||record.status==='INFORMATION_COMPLETED'||record.status==='SUPERVISOR_ASSIGNED'||record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Candidature acceptée</span>
+      <span [class.done]="record.status==='INFORMATION_COMPLETED'||record.status==='SUPERVISOR_ASSIGNED'||record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Informations</span>
+      <span [class.done]="record.status==='SUPERVISOR_ASSIGNED'||record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Encadrant</span>
+      <span [class.done]="record.status==='DIRECTOR_VALIDATED'||record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Direction</span>
+      <span [class.done]="record.status==='DEFENSE_SCHEDULED'||record.status==='COMPLETED'">Soutenance</span>
+      <span [class.done]="record.status==='COMPLETED'">Décision</span>
+    </div>
+
+    <dl class="info-grid">
+      <div><dt>Encadrant universitaire</dt><dd>{{ record.academicSupervisor || 'En attente d’affectation' }}</dd></div>
+      <div><dt>Validation direction</dt><dd>{{ record.directorValidation || 'En attente' }}</dd></div>
+      <div><dt>Président du jury</dt><dd>{{ record.juryPresident || 'Non renseigné' }}</dd></div>
+      <div><dt>Rapporteur</dt><dd>{{ record.juryReporter || 'Non renseigné' }}</dd></div>
+      <div><dt>Date de soutenance</dt><dd>{{ record.defenseDate ? (record.defenseDate | date:'dd/MM/yyyy') : 'À planifier' }}</dd></div>
+      <div><dt>Lieu / Décision</dt><dd>{{ record.finalDecision || record.defenseLocation || '—' }}</dd></div>
+    </dl>
+
+    <div *ngIf="record.status === 'APPLICATION_ACCEPTED'" class="form-box">
+      <label for="stage-info">Informations nécessaires à mon stage (sujet, tuteur entreprise, dates)</label>
+      <textarea id="stage-info" class="sf-input" [(ngModel)]="studentInformation" rows="5" placeholder="Décrivez votre sujet de stage, les coordonnées de votre tuteur et les dates prévues…"></textarea>
+      <button class="sf-btn-rainbow" (click)="save()">Enregistrer et soumettre</button>
+    </div>
+
+    <div class="upload-box">
+      <h3>Déposer un document (PDF ou Word .doc / .docx)</h3>
+      <p>Déposez votre convention, fiche de stage ou rapport de soutenance.</p>
+      <div class="upload-actions">
+        <label class="sf-btn-pastel upload-label">
+          📄 Déposer dossier de stage
+          <input type="file" hidden accept=".pdf,.doc,.docx" [disabled]="uploadingDoc" (change)="uploadStageDocument($event, 'stage')">
+        </label>
+        <label class="sf-btn-pastel upload-label">
+          🎓 Déposer rapport de soutenance
+          <input type="file" hidden accept=".pdf,.doc,.docx" [disabled]="uploadingDoc" (change)="uploadStageDocument($event, 'soutenance')">
+        </label>
+      </div>
+      <small *ngIf="uploadedStageDoc" class="doc-ref">Dernier document déposé : {{ uploadedStageDoc }}</small>
+    </div>
+  </section>
+</main>

@@ -61,6 +61,15 @@ public class EmailOtpService {
 
     @Transactional
     public void createAndSend(AppUser user) {
+        createAndSendInternal(user, false);
+    }
+
+    @Transactional
+    public void createAndSendPasswordReset(AppUser user) {
+        createAndSendInternal(user, true);
+    }
+
+    private void createAndSendInternal(AppUser user, boolean passwordReset) {
         if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Adresse email invalide.");
         }
@@ -80,7 +89,7 @@ public class EmailOtpService {
         record.setUser(user);
         record.setCodeHash(hash(otp));
         record.setCreatedAt(now);
-        record.setExpiresAt(now.plusMinutes(5));
+        record.setExpiresAt(now.plusMinutes(10));
         record.setResendAvailableAt(now.plusSeconds(60));
         record.setAttempts(0);
         record.setUsed(false);
@@ -88,7 +97,11 @@ public class EmailOtpService {
         otpRepository.saveAndFlush(record);
 
         try {
-            emailService.sendOtpEmail(user, otp);
+            if (passwordReset) {
+                emailService.sendPasswordResetEmail(user, otp);
+            } else {
+                emailService.sendOtpEmail(user, otp);
+            }
         } catch (RuntimeException emailFailure) {
             if (existing == null) {
                 otpRepository.delete(record);
@@ -125,12 +138,20 @@ public class EmailOtpService {
     }
 
     public void verify(String email, String otp) {
+        verifyInternal(email, otp, true);
+    }
+
+    public void verifyPasswordReset(String email, String otp) {
+        verifyInternal(email, otp, false);
+    }
+
+    private void verifyInternal(String email, String otp, boolean emailVerificationFlow) {
         String normalized = normalizeEmail(email);
         if (otp == null || !otp.matches("\\d{6}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le code OTP doit contenir exactement 6 chiffres.");
         }
 
-        OtpVerificationResult result = attemptService.processAttempt(normalized, hash(otp));
+        OtpVerificationResult result = attemptService.processAttempt(normalized, hash(otp), emailVerificationFlow);
         switch (result.outcome()) {
             case VERIFIED -> { }
             case ACCOUNT_ALREADY_VERIFIED -> throw new ResponseStatusException(HttpStatus.CONFLICT,

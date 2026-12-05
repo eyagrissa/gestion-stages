@@ -1,0 +1,225 @@
+<main class="academic sf-animate-in">
+  <header class="sf-glass-card head">
+    <div>
+      <span class="sf-eyebrow">{{ roleEyebrow }}</span>
+      <h1>{{ roleTitle }}</h1>
+    </div>
+    <div class="head-right">
+      <input class="sf-input search" [(ngModel)]="search" placeholder="Rechercher étudiant, offre, encadrant…">
+      <a routerLink="/messages" class="sf-btn-pastel">💬 Messagerie</a>
+    </div>
+  </header>
+
+  <div *ngIf="message" class="sf-alert-success toast-banner">✓ {{ message }}</div>
+  <div *ngIf="error" class="sf-alert-error toast-banner">⚠ {{ error }}</div>
+
+  <!-- ROLE-SPECIFIC KPI ROW -->
+  <section class="stats" *ngIf="role === 'DEPARTMENT_HEAD'">
+    <article class="sf-glass-card"><span>Taux de placement</span><strong>{{ placementRate }}%</strong></article>
+    <article class="sf-glass-card"><span>Étudiants sans stage</span><strong>{{ overview?.studentsWithoutStageCount ?? 0 }}</strong></article>
+    <article class="sf-glass-card"><span>À affecter</span><strong>{{ countByStatus('INFORMATION_COMPLETED') }}</strong></article>
+    <article class="sf-glass-card"><span>Soutenances planifiées</span><strong>{{ countByStatus('DEFENSE_SCHEDULED') }}</strong></article>
+  </section>
+
+  <section class="stats" *ngIf="role === 'SECRETARY'">
+    <article class="sf-glass-card"><span>Total dossiers</span><strong>{{ records.length }}</strong></article>
+    <article class="sf-glass-card"><span>Prêts pour soutenance</span><strong>{{ countByStatus('DIRECTOR_VALIDATED') }}</strong></article>
+    <article class="sf-glass-card"><span>Soutenances planifiées</span><strong>{{ countByStatus('DEFENSE_SCHEDULED') }}</strong></article>
+    <article class="sf-glass-card"><span>Offres actives</span><strong>{{ overview?.totalOffers ?? 0 }}</strong></article>
+  </section>
+
+  <section class="stats" *ngIf="role === 'DIRECTOR'">
+    <article class="sf-glass-card"><span>Étudiants placés</span><strong>{{ overview?.studentsWithStage ?? 0 }} / {{ overview?.totalStudents ?? 0 }}</strong></article>
+    <article class="sf-glass-card"><span>Entreprises validées</span><strong>{{ overview?.verifiedCompanies ?? 0 }} / {{ overview?.totalCompanies ?? 0 }}</strong></article>
+    <article class="sf-glass-card"><span>En attente direction</span><strong>{{ countByStatus('SUPERVISOR_ASSIGNED') }}</strong></article>
+    <article class="sf-glass-card"><span>Stages validés</span><strong>{{ countByStatus('COMPLETED') }}</strong></article>
+  </section>
+
+  <section class="stats" *ngIf="role === 'SUPERVISOR' || role === 'ADMIN'">
+    <article class="sf-glass-card"><span>Dossiers suivis</span><strong>{{ records.length }}</strong></article>
+    <article class="sf-glass-card"><span>Encadrement actif</span><strong>{{ countByStatus('SUPERVISOR_ASSIGNED') + countByStatus('DIRECTOR_VALIDATED') }}</strong></article>
+    <article class="sf-glass-card"><span>Soutenances à évaluer</span><strong>{{ countByStatus('DEFENSE_SCHEDULED') }}</strong></article>
+    <article class="sf-glass-card"><span>Stages terminés</span><strong>{{ countByStatus('COMPLETED') }}</strong></article>
+  </section>
+
+  <!-- CHEF DE DEPARTEMENT: Etudiants sans stage + Charge d'encadrement -->
+  <section class="two-panels" *ngIf="role === 'DEPARTMENT_HEAD' && overview">
+    <article class="sf-glass-card sub-panel">
+      <h2>Étudiants sans stage ({{ overview.studentsWithoutStageCount }})</h2>
+      <div *ngFor="let st of overview.studentsWithoutStage" class="list-row">
+        <div>
+          <strong>{{ st.fullName }}</strong>
+          <small>{{ st.university || 'ISET Sousse' }} · {{ st.specialization || 'Informatique' }} ({{ st.studyLevel || 'L3' }}) · {{ st.applicationsCount }} candidature(s)</small>
+        </div>
+        <a routerLink="/messages" class="sf-btn-pastel">Contacter</a>
+      </div>
+      <p *ngIf="!overview.studentsWithoutStage.length" class="empty">Tous les étudiants ont un stage confirmé.</p>
+    </article>
+
+    <article class="sf-glass-card sub-panel">
+      <h2>Charge d’encadrement</h2>
+      <div *ngFor="let sup of overview.supervisorLoads" class="load-row">
+        <div class="load-head"><strong>{{ sup.supervisor }}</strong><span>{{ sup.count }} stage(s)</span></div>
+        <div class="load-bar"><span [style.width.%]="sup.count * 25 > 100 ? 100 : sup.count * 25"></span></div>
+      </div>
+      <p *ngIf="!overview.supervisorLoads.length" class="empty">Aucun encadrant affecté pour le moment.</p>
+    </article>
+  </section>
+
+  <!-- DIRECTEUR: Partenaires Entreprises -->
+  <section class="sf-glass-card sub-panel" *ngIf="role === 'DIRECTOR' && overview">
+    <h2>Entreprises partenaires</h2>
+    <div class="partner-grid">
+      <article *ngFor="let c of overview.companies" class="partner-card">
+        <strong>{{ c.companyName }}</strong>
+        <small>{{ c.industry || 'Technologie' }} · {{ c.address || 'Tunisie' }}</small>
+        <span class="badge" [class.ok]="c.verified">{{ c.verified ? 'Validée' : 'En attente' }}</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECRETAIRE: Checklist pieces & Calendrier des soutenances -->
+  <section class="sf-glass-card calendar-panel" *ngIf="(role === 'SECRETARY' || role === 'DEPARTMENT_HEAD' || role === 'SUPERVISOR' || role === 'DIRECTOR') && scheduledDefenses.length">
+    <h2>Calendrier des soutenances</h2>
+    <div class="cal-grid">
+      <article *ngFor="let d of scheduledDefenses" class="cal-card" (click)="selectRecord(d)">
+        <div class="cal-date">
+          <b>{{ d.defenseDate | date:'dd' }}</b>
+          <small>{{ d.defenseDate | date:'MMM' }}</small>
+        </div>
+        <div>
+          <strong>{{ d.studentName }} — {{ d.offerTitle }}</strong>
+          <small>{{ d.defenseLocation || 'Campus' }} · Président : {{ d.juryPresident || '—' }} · Rapporteur : {{ d.juryReporter || '—' }}</small>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- DOSSIERS DE STAGE TABLE -->
+  <section class="sf-glass-card table-wrap">
+    <div *ngIf="loading" class="empty">Chargement des dossiers…</div>
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Offre</th>
+          <th>Statut</th>
+          <th>Encadrant</th>
+          <th>Direction</th>
+          <th>Soutenance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of filteredRecords">
+          <td>{{ r.studentName }}</td>
+          <td>{{ r.offerTitle }}</td>
+          <td><span class="status-pill">{{ r.status }}</span></td>
+          <td>{{ r.academicSupervisor || '—' }}</td>
+          <td>{{ r.directorValidation || 'En attente' }}</td>
+          <td>{{ r.defenseDate ? (r.defenseDate | date:'dd/MM/yyyy') : '—' }}</td>
+          <td><button type="button" class="sf-btn-pastel" (click)="selectRecord(r)">Ouvrir</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="!loading && !filteredRecords.length" class="empty">Aucun dossier trouvé.</p>
+  </section>
+
+  <!-- DETAIL & WORKFLOW -->
+  <article *ngIf="selected" class="sf-glass-card detail-panel">
+    <div class="detail-head">
+      <div>
+        <span class="sf-eyebrow">{{ selected.status }}</span>
+        <h2>{{ selected.studentName }} — {{ selected.offerTitle }}</h2>
+      </div>
+      <button type="button" class="sf-btn-pastel" (click)="selected = null">Fermer</button>
+    </div>
+
+    <div class="relation-chain">
+      <span>1. Étudiant : <b>{{ selected.studentName }}</b></span>
+      <span>→</span>
+      <span>2. Encadrant : <b>{{ selected.academicSupervisor || 'À affecter' }}</b></span>
+      <span>→</span>
+      <span>3. Direction : <b>{{ selected.directorValidation || 'En attente' }}</b></span>
+      <span>→</span>
+      <span>4. Soutenance : <b>{{ selected.defenseDate ? (selected.defenseDate | date:'dd/MM/yyyy') : 'À planifier' }}</b></span>
+      <span>→</span>
+      <span>5. Décision : <b>{{ selected.finalDecision || 'En cours' }}</b></span>
+    </div>
+
+    <p class="student-info" *ngIf="selected.studentInformation">
+      <strong>Informations étudiant :</strong> {{ selected.studentInformation }}
+    </p>
+
+    <div class="action-grid">
+      <div class="action-box" *ngIf="canAssignSupervisor">
+        <h3>Affecter un encadrant</h3>
+        <small>Disponible aux étapes INFORMATION_COMPLETED / SUPERVISOR_ASSIGNED</small>
+        <input class="sf-input" [(ngModel)]="supervisorName" placeholder="Nom de l'enseignant">
+        <button
+          type="button"
+          class="sf-btn-rainbow"
+          [disabled]="selected.status !== 'INFORMATION_COMPLETED' && selected.status !== 'SUPERVISOR_ASSIGNED'"
+          (click)="assignSupervisor()">
+          Affecter l’encadrant
+        </button>
+      </div>
+
+      <div class="action-box" *ngIf="canValidateDirector">
+        <h3>Validation direction</h3>
+        <small>Disponible aux étapes SUPERVISOR_ASSIGNED / DIRECTOR_VALIDATED</small>
+        <input class="sf-input" [(ngModel)]="directorDecision" placeholder="Décision (Validé / Refusé)">
+        <button
+          type="button"
+          class="sf-btn-rainbow"
+          [disabled]="selected.status !== 'SUPERVISOR_ASSIGNED' && selected.status !== 'DIRECTOR_VALIDATED'"
+          (click)="validateDirector()">
+          Valider le dossier
+        </button>
+      </div>
+
+      <div class="action-box" *ngIf="canScheduleDefense">
+        <h3>Planifier la soutenance</h3>
+        <small>Disponible aux étapes DIRECTOR_VALIDATED / DEFENSE_SCHEDULED</small>
+        <input class="sf-input" [(ngModel)]="juryPresident" placeholder="Président du jury">
+        <input class="sf-input" [(ngModel)]="juryReporter" placeholder="Rapporteur">
+        <input class="sf-input" type="date" [(ngModel)]="defenseDate">
+        <input class="sf-input" [(ngModel)]="defenseLocation" placeholder="Salle ou lien visio">
+        <button
+          type="button"
+          class="sf-btn-rainbow"
+          [disabled]="selected.status !== 'DIRECTOR_VALIDATED' && selected.status !== 'DEFENSE_SCHEDULED'"
+          (click)="scheduleDefense()">
+          Planifier
+        </button>
+      </div>
+
+      <div class="action-box" *ngIf="canFinalize">
+        <h3>Évaluation & Décision finale</h3>
+        <small>Disponible aux étapes DEFENSE_SCHEDULED / COMPLETED</small>
+        <input class="sf-input" [(ngModel)]="finalDecision" placeholder="Mention / Décision">
+        <button
+          type="button"
+          class="sf-btn-rainbow"
+          [disabled]="selected.status !== 'DEFENSE_SCHEDULED' && selected.status !== 'COMPLETED'"
+          (click)="finalizeStage()">
+          Finaliser
+        </button>
+      </div>
+
+      <div class="action-box" *ngIf="role === 'SECRETARY'">
+        <h3>Contrôle des pièces (Scolarité)</h3>
+        <label class="chk"><input type="checkbox" [(ngModel)]="checklist.ficheRenseignements"> Fiche de renseignements</label>
+        <label class="chk"><input type="checkbox" [(ngModel)]="checklist.assuranceRc"> Assurance RC valide</label>
+        <label class="chk"><input type="checkbox" [(ngModel)]="checklist.lettreAcceptation"> Lettre d’acceptation</label>
+        <label class="chk"><input type="checkbox" [(ngModel)]="checklist.conventionSignee"> Convention signée</label>
+      </div>
+
+      <div class="action-box" *ngIf="role === 'SUPERVISOR'">
+        <h3>Suivi pédagogique</h3>
+        <textarea class="sf-input" rows="3" [(ngModel)]="pedagogicalComment" placeholder="Ajouter un commentaire de suivi…"></textarea>
+        <button type="button" class="sf-btn-pastel" (click)="saveComment()">Enregistrer le suivi</button>
+      </div>
+    </div>
+  </article>
+</main>

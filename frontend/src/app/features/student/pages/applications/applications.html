@@ -1,4 +1,51 @@
-<main class="applications"><header><p class="eyebrow">Suivi</p><h1>Mes candidatures</h1></header><p *ngIf="message" class="success">{{message}}</p><p *ngIf="error" class="error">{{error}}</p><div *ngIf="loading" class="state">Chargement…</div>
-<section *ngIf="!loading" class="list"><article *ngFor="let item of items" class="application"><div class="title"><div><h2>{{item.offerTitle}}</h2><span>Envoyée le {{item.appliedAt|date:'dd/MM/yyyy'}}</span></div><strong [class]="'status '+item.status.toLowerCase()">{{item.status}}</strong></div>
-<div class="timeline"><span [class.done]="item.status==='PENDING'||item.status==='REVIEWING'||item.status==='ACCEPTED'||item.status==='REJECTED'">Envoyée</span><span [class.done]="item.status==='REVIEWING'||item.status==='ACCEPTED'||item.status==='REJECTED'">Examinée</span><span [class.done]="item.status==='ACCEPTED'||item.status==='REJECTED'">Décision</span></div>
-<div class="meta"><span>Dernière mise à jour : {{item.updatedAt|date:'dd/MM/yyyy HH:mm'}}</span><button *ngIf="canWithdraw(item)" (click)="withdraw(item)">Retirer</button></div></article><p *ngIf="items.length===0" class="state empty">Vous n’avez aucune candidature.</p></section></main>
+<main class="applications sf-animate-in">
+  <header>
+    <div>
+      <span class="sf-eyebrow">Suivi de parcours</span>
+      <h1>Mes candidatures</h1>
+    </div>
+    <a routerLink="/student/catalog" class="sf-btn-pastel">Explorer les offres</a>
+  </header>
+
+  <p *ngIf="message" class="sf-alert-success">{{ message }}</p>
+  <p *ngIf="error" class="sf-alert-error">{{ error }}</p>
+  <div *ngIf="loading" class="state sf-glass-card">Chargement…</div>
+
+  <section *ngIf="!loading" class="list">
+    <article *ngFor="let item of items" class="application sf-glass-card">
+      <div class="title">
+        <div>
+          <h2>{{ item.offerTitle }}</h2>
+          <span>Envoyée le {{ item.appliedAt | date: 'dd/MM/yyyy' }}</span>
+        </div>
+        <strong [class]="'status ' + item.status.toLowerCase()">{{ item.status }}</strong>
+      </div>
+
+      <div class="timeline">
+        <span [class.done]="item.status === 'PENDING' || item.status === 'REVIEWING' || item.status === 'ACCEPTED' || item.status === 'REJECTED'">Envoyée</span>
+        <span [class.done]="item.status === 'REVIEWING' || item.status === 'ACCEPTED' || item.status === 'REJECTED'">Examinée</span>
+        <span [class.done]="item.status === 'ACCEPTED' || item.status === 'REJECTED'">Décision</span>
+      </div>
+
+      <div class="meta">
+        <span>Dernière mise à jour : {{ item.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        <div class="actions">
+          <button
+            *ngIf="item.status === 'ACCEPTED'"
+            class="sf-btn-rainbow"
+            [disabled]="creatingStageId === item.id"
+            (click)="startInternship(item)">
+            {{ creatingStageId === item.id ? 'Ouverture…' : 'Démarrer mon dossier de stage →' }}
+          </button>
+          <button *ngIf="canWithdraw(item)" class="sf-btn-pastel" (click)="withdraw(item)">
+            Retirer
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <p *ngIf="items.length === 0" class="state empty sf-glass-card">
+      Vous n’avez aucune candidature pour le moment.
+    </p>
+  </section>
+</main>

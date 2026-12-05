@@ -12,7 +12,6 @@ import { AuthService } from '../../../../core/auth/auth.service';
   styleUrl: './login.scss'
 })
 export class Login {
-
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -28,57 +27,64 @@ export class Login {
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (!this.email || !this.password) {
+    if (!this.email.trim() || !this.password) {
       this.errorMessage = 'Veuillez remplir tous les champs.';
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
       this.errorMessage = 'Veuillez saisir une adresse email valide.';
       return;
     }
 
     this.isLoading = true;
 
-    this.authService.login({
-      email: this.email.trim().toLowerCase(),
-      password: this.password
-    }).subscribe({
-      next: (response) => {
-        this.isLoading = false;
-
-        switch (response.role) {
-          case 'STUDENT':
-            this.successMessage = 'Connexion étudiant réussie !';
-            this.router.navigate(['/student/profile']);
-            break;
-
-          case 'COMPANY':
-            this.successMessage = 'Connexion entreprise réussie !';
-            this.router.navigate(['/company/offers']);
-            break;
-
-          case 'ADMIN':
-            this.successMessage = 'Connexion administrateur réussie !';
-            this.router.navigate(['/admin']);
-            break;
-
-          default:
-            this.authService.logout();
-            this.errorMessage = 'Rôle utilisateur non reconnu.';
-            break;
+    this.authService
+      .login({
+        email: this.email.trim().toLowerCase(),
+        password: this.password
+      })
+      .subscribe({
+        next: response => {
+          this.isLoading = false;
+          switch (response.role) {
+            case 'STUDENT':
+              this.router.navigate(['/student/dashboard']);
+              break;
+            case 'COMPANY':
+              this.router.navigate(['/company/dashboard']);
+              break;
+            case 'ADMIN':
+              this.router.navigate(['/admin']);
+              break;
+            case 'DEPARTMENT_HEAD':
+            case 'SECRETARY':
+            case 'DIRECTOR':
+            case 'SUPERVISOR':
+              this.router.navigate(['/academic']);
+              break;
+            default:
+              this.authService.logout();
+              this.errorMessage = 'Rôle utilisateur non reconnu.';
+              break;
+          }
+        },
+        error: error => {
+          this.isLoading = false;
+          if (error.status === 0) {
+            this.errorMessage = 'Serveur backend inaccessible sur http://localhost:8080. Démarrez le backend Spring Boot.';
+            return;
+          }
+          const msg: string = error.error?.message || '';
+          if (error.status === 403 && msg.toLowerCase().includes('vérifiée')) {
+            sessionStorage.setItem('stagia_pending_email', this.email.trim().toLowerCase());
+            this.router.navigate(['/verify-email'], {
+              queryParams: { email: this.email.trim().toLowerCase() }
+            });
+            return;
+          }
+          this.errorMessage = msg || 'Email ou mot de passe incorrect.';
         }
-      },
-      error: (error) => {
-        this.isLoading = false;
-        if (error.status === 403) {
-          sessionStorage.setItem('stagia_pending_email', this.email.trim().toLowerCase());
-          this.router.navigate(['/verify-email'], { queryParams: { email: this.email.trim().toLowerCase() } });
-          return;
-        }
-        this.errorMessage =
-          error.error?.message || 'Email ou mot de passe incorrect.';
-      }
-    });
+      });
   }
 }

@@ -41,10 +41,13 @@ public class DocumentController {
         Resource resource = documentService.load(user, category + "/" + ownerId + "/" + filename);
         String lower = filename.toLowerCase();
         MediaType mediaType = lower.endsWith(".pdf") ? MediaType.APPLICATION_PDF
+                : lower.endsWith(".doc") ? MediaType.parseMediaType("application/msword")
+                : lower.endsWith(".docx") ? MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
                 : lower.endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
-                return ResponseEntity.ok()
+        String ext = lower.contains(".") ? lower.substring(lower.lastIndexOf('.')) : "";
+        return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"document\"")
+                        "attachment; filename=\"document" + ext + "\"")
                 .header("X-Content-Type-Options", "nosniff")
                 .cacheControl(CacheControl.noStore())
                 .contentType(mediaType)

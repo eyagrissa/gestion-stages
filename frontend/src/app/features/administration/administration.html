@@ -1,7 +1,174 @@
-<main class="admin"><header><div><p>Espace administrateur</p><h1>Administration STAGIA</h1></div><input [(ngModel)]="search" placeholder="Rechercher…"></header><p *ngIf="message" class="success">{{message}}</p><p *ngIf="error" class="error">{{error}}</p><nav><button [class.active]="tab==='dashboard'" (click)="tab='dashboard'">Dashboard</button><button [class.active]="tab==='users'" (click)="tab='users'">Utilisateurs</button><button [class.active]="tab==='companies'" (click)="tab='companies'">Entreprises</button><button [class.active]="tab==='offers'" (click)="tab='offers'">Offres</button><button [class.active]="tab==='applications'" (click)="tab='applications'">Candidatures</button><button [class.active]="tab==='stages'" (click)="tab='stages'">Stages</button></nav>
-<section *ngIf="tab==='dashboard'&&dashboard" class="stats"><article><span>Utilisateurs</span><strong>{{dashboard.totalUsers}}</strong></article><article><span>Étudiants</span><strong>{{dashboard.totalStudents}}</strong></article><article><span>Entreprises</span><strong>{{dashboard.totalCompanies}}</strong></article><article><span>Offres</span><strong>{{dashboard.totalOffers}}</strong></article><article><span>Candidatures</span><strong>{{dashboard.totalApplications}}</strong></article><article><span>Comptes désactivés</span><strong>{{dashboard.disabledUsers}}</strong></article></section>
-<section *ngIf="tab==='users'" class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead><tbody><tr *ngFor="let u of filteredUsers()"><td>{{u.fullName}}</td><td>{{u.email}}</td><td>{{u.role}}</td><td>{{u.enabled?'Actif':'Désactivé'}}</td><td><button (click)="toggleUser(u)">{{u.enabled?'Désactiver':'Activer'}}</button></td></tr></tbody></table></section>
-<section *ngIf="tab==='companies'" class="table-wrap"><table><thead><tr><th>Entreprise</th><th>Secteur</th><th>Contact</th><th>Statut</th><th>Action</th></tr></thead><tbody><tr *ngFor="let c of filteredCompanies()"><td>{{c.companyName}}</td><td>{{c.industry||'—'}}</td><td>{{c.phone||c.website||'—'}}</td><td>{{c.verified?'Validée':'En attente'}}</td><td><button (click)="toggleCompany(c)">{{c.verified?'Retirer validation':'Valider'}}</button></td></tr></tbody></table></section>
-<section *ngIf="tab==='offers'" class="table-wrap"><table><thead><tr><th>Offre</th><th>Entreprise</th><th>Localisation</th><th>État</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let o of offers"><td>{{o.title}}</td><td>{{o.companyName}}</td><td>{{o.location}}</td><td>{{o.applicationDeadline&&o.applicationDeadline<='2026-12-01'?'Expirée':(o.published?'Publiée':'Brouillon')}}</td><td><button (click)="toggleOffer(o)">{{o.published?'Dépublier':'Publier'}}</button><button class="danger" (click)="deleteOffer(o)">Supprimer</button></td></tr></tbody></table></section>
-<section *ngIf="tab==='applications'" class="table-wrap"><table><thead><tr><th>Étudiant</th><th>Offre</th><th>Entreprise</th><th>Statut</th><th>Date</th></tr></thead><tbody><tr *ngFor="let a of applications"><td>{{a.studentName}}</td><td>{{a.offerTitle}}</td><td>{{a.companyName}}</td><td>{{a.status}}</td><td>{{a.appliedAt|date:'dd/MM/yyyy'}}</td></tr></tbody></table></section>
-<section *ngIf="tab==='stages'" class="table-wrap"><table><thead><tr><th>Étudiant</th><th>Offre</th><th>Statut</th><th>Date de création</th><th>Encadrant</th></tr></thead><tbody><tr *ngFor="let s of stages"><td>{{s.studentName}}</td><td>{{s.offerTitle}}</td><td>{{s.status}}</td><td>{{s.createdAt|date:'dd/MM/yyyy'}}</td><td>{{s.academicSupervisor||'—'}}</td></tr></tbody></table></section></main>
+<main class="admin sf-animate-in">
+  <header class="sf-glass-card admin-head">
+    <div>
+      <span class="sf-eyebrow">Espace administrateur</span>
+      <h1>Administration <span class="sf-rainbow-text">StageFlow</span></h1>
+    </div>
+    <input class="sf-input search-input" [(ngModel)]="search" placeholder="Rechercher utilisateur, entreprise…">
+  </header>
+
+  <p *ngIf="message" class="sf-alert-success">{{ message }}</p>
+  <p *ngIf="error" class="sf-alert-error">{{ error }}</p>
+
+  <nav class="admin-tabs">
+    <button [class.active]="tab==='dashboard'" (click)="tab='dashboard'">Dashboard</button>
+    <button [class.active]="tab==='users'" (click)="tab='users'">Utilisateurs</button>
+    <button [class.active]="tab==='companies'" (click)="tab='companies'">Entreprises</button>
+    <button [class.active]="tab==='offers'" (click)="tab='offers'">Offres</button>
+    <button [class.active]="tab==='applications'" (click)="tab='applications'">Candidatures</button>
+    <button [class.active]="tab==='stages'" (click)="tab='stages'">Dossiers de stage</button>
+  </nav>
+
+  <section *ngIf="tab==='dashboard' && dashboard" class="stats">
+    <article class="sf-glass-card"><span>Utilisateurs</span><strong>{{ dashboard.totalUsers }}</strong></article>
+    <article class="sf-glass-card"><span>Étudiants</span><strong>{{ dashboard.totalStudents }}</strong></article>
+    <article class="sf-glass-card"><span>Entreprises</span><strong>{{ dashboard.totalCompanies }}</strong></article>
+    <article class="sf-glass-card"><span>Offres</span><strong>{{ dashboard.totalOffers }}</strong></article>
+    <article class="sf-glass-card"><span>Candidatures</span><strong>{{ dashboard.totalApplications }}</strong></article>
+    <article class="sf-glass-card"><span>Comptes désactivés</span><strong>{{ dashboard.disabledUsers }}</strong></article>
+  </section>
+
+  <section *ngIf="tab==='users'" class="table-wrap sf-glass-card">
+    <table>
+      <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let u of filteredUsers()">
+          <td>{{ u.fullName }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.role }}</td>
+          <td>{{ u.enabled ? 'Actif' : 'Désactivé' }}</td>
+          <td><button class="sf-btn-pastel" (click)="toggleUser(u)">{{ u.enabled ? 'Désactiver' : 'Activer' }}</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section *ngIf="tab==='companies'" class="table-wrap sf-glass-card">
+    <table>
+      <thead><tr><th>Entreprise</th><th>Secteur</th><th>Contact</th><th>Statut</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let c of filteredCompanies()">
+          <td>{{ c.companyName }}</td>
+          <td>{{ c.industry || '—' }}</td>
+          <td>{{ c.phone || c.website || '—' }}</td>
+          <td>{{ c.verified ? 'Validée' : 'En attente' }}</td>
+          <td><button class="sf-btn-pastel" (click)="toggleCompany(c)">{{ c.verified ? 'Retirer validation' : 'Valider' }}</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section *ngIf="tab==='offers'" class="table-wrap sf-glass-card">
+    <table>
+      <thead><tr><th>Offre</th><th>Entreprise</th><th>Localisation</th><th>État</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let o of offers">
+          <td>{{ o.title }}</td>
+          <td>{{ o.companyName }}</td>
+          <td>{{ o.location }}</td>
+          <td>{{ isOfferExpired(o) ? 'Expirée' : (o.published ? 'Publiée' : 'Brouillon') }}</td>
+          <td class="row-actions">
+            <button class="sf-btn-pastel" (click)="toggleOffer(o)">{{ o.published ? 'Dépublier' : 'Publier' }}</button>
+            <button class="sf-btn-pastel danger" (click)="deleteOffer(o)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section *ngIf="tab==='applications'" class="table-wrap sf-glass-card">
+    <table>
+      <thead><tr><th>Étudiant</th><th>Offre</th><th>Entreprise</th><th>Statut</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let a of applications">
+          <td>{{ a.studentName }}</td>
+          <td>{{ a.offerTitle }}</td>
+          <td>{{ a.companyName }}</td>
+          <td>{{ a.status }}</td>
+          <td>{{ a.appliedAt | date:'dd/MM/yyyy' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section *ngIf="tab==='stages'" class="stages-section">
+    <div class="table-wrap sf-glass-card">
+      <table>
+        <thead><tr><th>Étudiant</th><th>Offre</th><th>Statut</th><th>Encadrant</th><th>Soutenance</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of stages">
+            <td>{{ s.studentName }}</td>
+            <td>{{ s.offerTitle }}</td>
+            <td>{{ s.status }}</td>
+            <td>{{ s.academicSupervisor || '—' }}</td>
+            <td>{{ s.defenseDate ? (s.defenseDate | date:'dd/MM/yyyy') : '—' }}</td>
+            <td><button class="sf-btn-pastel" (click)="manageStage(s)">Gérer</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <article *ngIf="selectedStage" class="stage-panel sf-glass-card">
+      <div class="panel-head">
+        <div>
+          <span class="sf-eyebrow">{{ selectedStage.status }}</span>
+          <h2>{{ selectedStage.studentName }} — {{ selectedStage.offerTitle }}</h2>
+        </div>
+        <button class="sf-btn-pastel" (click)="selectedStage = null">Fermer</button>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="step-box">
+          <h3>1. Affecter un encadrant</h3>
+          <small>Requis : INFORMATION_COMPLETED ou SUPERVISOR_ASSIGNED</small>
+          <input class="sf-input" [(ngModel)]="supervisorName" placeholder="Nom de l'encadrant académique">
+          <button
+            class="sf-btn-rainbow"
+            [disabled]="selectedStage.status !== 'INFORMATION_COMPLETED' && selectedStage.status !== 'SUPERVISOR_ASSIGNED'"
+            (click)="assignSupervisor()">
+            Affecter l’encadrant
+          </button>
+        </div>
+
+        <div class="step-box">
+          <h3>2. Validation direction</h3>
+          <small>Requis : SUPERVISOR_ASSIGNED ou DIRECTOR_VALIDATED</small>
+          <input class="sf-input" [(ngModel)]="directorDecision" placeholder="Décision de la direction">
+          <button
+            class="sf-btn-rainbow"
+            [disabled]="selectedStage.status !== 'SUPERVISOR_ASSIGNED' && selectedStage.status !== 'DIRECTOR_VALIDATED'"
+            (click)="validateDirector()">
+            Valider le dossier
+          </button>
+        </div>
+
+        <div class="step-box">
+          <h3>3. Planifier la soutenance</h3>
+          <small>Requis : DIRECTOR_VALIDATED ou DEFENSE_SCHEDULED</small>
+          <input class="sf-input" [(ngModel)]="juryPresident" placeholder="Président du jury">
+          <input class="sf-input" [(ngModel)]="juryReporter" placeholder="Rapporteur">
+          <input class="sf-input" type="date" [(ngModel)]="defenseDate">
+          <input class="sf-input" [(ngModel)]="defenseLocation" placeholder="Salle / Lien visio">
+          <button
+            class="sf-btn-rainbow"
+            [disabled]="selectedStage.status !== 'DIRECTOR_VALIDATED' && selectedStage.status !== 'DEFENSE_SCHEDULED'"
+            (click)="scheduleDefense()">
+            Planifier
+          </button>
+        </div>
+
+        <div class="step-box">
+          <h3>4. Décision finale</h3>
+          <small>Requis : DEFENSE_SCHEDULED ou COMPLETED</small>
+          <input class="sf-input" [(ngModel)]="finalDecision" placeholder="Décision finale (ex: Validé)">
+          <button
+            class="sf-btn-rainbow"
+            [disabled]="selectedStage.status !== 'DEFENSE_SCHEDULED' && selectedStage.status !== 'COMPLETED'"
+            (click)="finalizeStage()">
+            Finaliser le stage
+          </button>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

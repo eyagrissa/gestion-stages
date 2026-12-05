@@ -1,17 +1,112 @@
-<main class="student-dashboard">
-  <header class="page-header"><div><p class="eyebrow">Espace étudiant</p><h1>Tableau de bord</h1></div><a routerLink="/student/catalog" class="primary-link">Voir les offres</a></header>
-  <div *ngIf="loading" class="state">Chargement des statistiques…</div>
-  <div *ngIf="error" class="error state">{{ error }}</div>
+<main class="student-dashboard sf-animate-in">
+  <header class="sf-glass-card page-header">
+    <div>
+      <span class="sf-eyebrow">Espace étudiant</span>
+      <h1>Tableau de bord <span class="sf-rainbow-text">StageFlow</span></h1>
+    </div>
+    <div class="head-actions">
+      <a routerLink="/student/catalog" class="sf-btn-rainbow">Explorer les offres →</a>
+      <a routerLink="/student/profile" class="sf-btn-pastel">Mon CV & Profil</a>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="state sf-glass-card">Chargement des statistiques…</div>
+  <div *ngIf="error" class="sf-alert-error">{{ error }}</div>
+
   <ng-container *ngIf="dashboard">
     <section class="stats-grid">
-      <article><span>Candidatures</span><strong>{{ dashboard.totalApplications }}</strong></article>
-      <article><span>En attente</span><strong>{{ dashboard.pendingApplications }}</strong></article>
-      <article><span>Acceptées</span><strong>{{ dashboard.acceptedApplications }}</strong></article>
-      <article><span>Refusées</span><strong>{{ dashboard.rejectedApplications }}</strong></article>
+      <article class="sf-glass-card kpi kpi-rose">
+        <span>Candidatures</span>
+        <strong>{{ dashboard.totalApplications }}</strong>
+        <small>Total envoyées</small>
+      </article>
+      <article class="sf-glass-card kpi kpi-peach">
+        <span>En attente</span>
+        <strong>{{ dashboard.pendingApplications }}</strong>
+        <small>En cours d’examen</small>
+      </article>
+      <article class="sf-glass-card kpi kpi-mint">
+        <span>Acceptées</span>
+        <strong>{{ dashboard.acceptedApplications }}</strong>
+        <small>Taux : {{ acceptanceRate }}%</small>
+      </article>
+      <article class="sf-glass-card kpi kpi-lavender">
+        <span>Refusées</span>
+        <strong>{{ dashboard.rejectedApplications }}</strong>
+        <small>Historique conservé</small>
+      </article>
     </section>
+
+    <section class="sf-glass-card stage-banner" *ngIf="myStage">
+      <div>
+        <span class="sf-eyebrow">Stage actif · {{ myStage.status }}</span>
+        <h2>{{ myStage.offerTitle }}</h2>
+        <p>
+          Encadrant : <strong>{{ myStage.academicSupervisor || 'En attente' }}</strong>
+          · Direction : <strong>{{ myStage.directorValidation || 'En attente' }}</strong>
+          <span *ngIf="myStage.defenseDate"> · Soutenance le <strong>{{ myStage.defenseDate | date:'dd/MM/yyyy' }}</strong></span>
+        </p>
+      </div>
+      <a routerLink="/student/internship" class="sf-btn-rainbow">Ouvrir mon stage</a>
+    </section>
+
     <section class="dashboard-grid">
-      <div class="panel"><h2>Offres récemment publiées</h2><a *ngFor="let offer of dashboard.recentOffers" class="item" [routerLink]="['/student/offers', offer.id]"><strong>{{ offer.title }}</strong><span>{{ offer.companyName }} · {{ offer.location }}</span></a><p *ngIf="!dashboard.recentOffers.length" class="empty">Aucune offre récente.</p></div>
-      <div class="panel"><h2>Notifications récentes</h2><div *ngFor="let notification of dashboard.recentNotifications" class="item"><strong [class.unread]="!notification.read">{{ notification.type }}</strong><span>{{ notification.message }}</span></div><p *ngIf="!dashboard.recentNotifications.length" class="empty">Aucune notification.</p></div>
+      <div class="sf-glass-card panel">
+        <div class="panel-head">
+          <h2>Offres récemment publiées</h2>
+          <a routerLink="/student/catalog" class="link">Tout voir</a>
+        </div>
+        <a *ngFor="let offer of dashboard.recentOffers" class="item" [routerLink]="['/student/offers', offer.id]">
+          <div>
+            <strong>{{ offer.title }}</strong>
+            <span>{{ offer.companyName }} · {{ offer.location }} · {{ offer.duration }}</span>
+          </div>
+          <span class="pill">{{ offer.domain }}</span>
+        </a>
+        <p *ngIf="!dashboard.recentOffers.length" class="empty">Aucune offre récente.</p>
+      </div>
+
+      <div class="sf-glass-card panel">
+        <div class="panel-head">
+          <h2>Calendrier & Échéances</h2>
+          <span class="pill">À venir</span>
+        </div>
+        <div *ngIf="myStage?.defenseDate" class="cal-item highlight">
+          <div class="cal-date">
+            <b>{{ myStage!.defenseDate | date:'dd' }}</b>
+            <small>{{ myStage!.defenseDate | date:'MMM' }}</small>
+          </div>
+          <div>
+            <strong>Soutenance de stage</strong>
+            <span>{{ myStage!.defenseLocation || 'Campus' }} · Jury : {{ myStage!.juryPresident || 'À confirmer' }}</span>
+          </div>
+        </div>
+        <a *ngFor="let offer of dashboard.recentOffers.slice(0, 4)" class="cal-item" [routerLink]="['/student/offers', offer.id]">
+          <div class="cal-date">
+            <b>{{ offer.applicationDeadline ? (offer.applicationDeadline | date:'dd') : '—' }}</b>
+            <small>{{ offer.applicationDeadline ? (offer.applicationDeadline | date:'MMM') : 'Libre' }}</small>
+          </div>
+          <div>
+            <strong>Clôture : {{ offer.title }}</strong>
+            <span>{{ offer.companyName }} · {{ offer.internshipType }}</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="sf-glass-card panel full-span">
+        <div class="panel-head">
+          <h2>Notifications récentes</h2>
+          <a routerLink="/student/applications" class="link">Mes candidatures</a>
+        </div>
+        <div *ngFor="let notification of dashboard.recentNotifications" class="item">
+          <div>
+            <strong [class.unread]="!notification.read">{{ notification.type }}</strong>
+            <span>{{ notification.message }}</span>
+          </div>
+          <span class="pill">{{ notification.read ? 'Lu' : 'Nouveau' }}</span>
+        </div>
+        <p *ngIf="!dashboard.recentNotifications.length" class="empty">Aucune notification.</p>
+      </div>
     </section>
   </ng-container>
 </main>

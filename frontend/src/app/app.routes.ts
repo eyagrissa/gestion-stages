@@ -9,6 +9,7 @@ import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { Landing } from './features/landing/landing';
 import { VerifyEmail } from './features/auth/pages/verify-email/verify-email';
+import { ForgotPassword } from './features/auth/pages/forgot-password/forgot-password';
 
 import { AuthService, UserRole } from './core/auth/auth.service';
 
@@ -22,6 +23,8 @@ import { Dashboard as CompanyDashboard } from './features/company/pages/dashboar
 import { Profile as CompanyProfile } from './features/company/pages/profile/profile';
 import { Applications as CompanyApplications } from './features/company/pages/applications/applications';
 import { AdministrationComponent } from './features/administration/administration';
+import { AcademicPortalComponent } from './features/academic/academic-portal';
+import { MessagesComponent } from './features/messages/messages';
 import { StudentInternship } from './features/student/pages/internship/internship';
 import { CompanyInternships } from './features/company/pages/internships/internships';
 
@@ -62,6 +65,10 @@ export const routes: Routes = [
   {
     path: 'verify-email',
     component: VerifyEmail
+  },
+  {
+    path: 'forgot-password',
+    component: ForgotPassword
   },
 
   {
@@ -131,6 +138,21 @@ export const routes: Routes = [
     path: 'admin',
     component: AdministrationComponent,
     canActivate: [roleGuard(['ADMIN'])]
+  },
+  {
+    path: 'administration',
+    redirectTo: 'admin',
+    pathMatch: 'full'
+  },
+  {
+    path: 'academic',
+    component: AcademicPortalComponent,
+    canActivate: [roleGuard(['DEPARTMENT_HEAD', 'SECRETARY', 'DIRECTOR', 'SUPERVISOR', 'ADMIN'])]
+  },
+  {
+    path: 'messages',
+    component: MessagesComponent,
+    canActivate: [roleGuard(['STUDENT', 'COMPANY', 'ADMIN', 'DEPARTMENT_HEAD', 'SECRETARY', 'DIRECTOR', 'SUPERVISOR'])]
   },
 
   {

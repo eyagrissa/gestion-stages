@@ -54,13 +54,20 @@ cd frontend && npm run build
 
 Documentation détaillée dans `docs/`.
 
-## Nouveaux paramètres optionnels
+## Configuration email (Gmail SMTP)
 
 - `SPRING_FLYWAY_ENABLED=true`
 - `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true`
 - `APP_FILES_STORAGE_DIR=./uploads`
 - `APP_FILES_MAX_SIZE=10485760`
-- `APP_MAIL_ENABLED=false`
-- `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`
+- `MAIL_HOST=smtp.gmail.com`
+- `MAIL_PORT=587`
+- `MAIL_USERNAME=<adresse-gmail>`
+- `MAIL_PASSWORD=<mot-de-passe-d-application-google>`
+- `MAIL_SMTP_AUTH=true`
+- `MAIL_SMTP_STARTTLS_ENABLE=true`
+- `MAIL_FROM=<adresse-gmail>`
+- `APP_MAIL_DEV_FALLBACK=false` (défaut; ne pas l’activer pour une vraie vérification email)
+- `APP_OTP_SECRET=<secret-aleatoire-de-32-octets-minimum>`
 
-Les fichiers restent hors du répertoire public. Un serveur SMTP absent ne bloque pas l’application.
+Configurez ces variables dans le terminal qui lance le backend, sans les commiter. Le serveur démarre sans SMTP, mais l’inscription et la réinitialisation de mot de passe échouent explicitement tant que l’envoi email n’est pas configuré; aucun faux code de vérification n’est exposé. Les fichiers restent hors du répertoire public.

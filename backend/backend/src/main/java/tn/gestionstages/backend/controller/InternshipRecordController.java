@@ -71,7 +71,13 @@ public class InternshipRecordController {
 
     @GetMapping("/admin")
     public List<InternshipRecordResponse> allRecords(@AuthenticationPrincipal AppUser user){
-        if(user.getRole()!=Role.ADMIN) throw new AccessDeniedException("Réservé à l'administration");
+        if(user.getRole()!=Role.ADMIN
+                && user.getRole()!=Role.DEPARTMENT_HEAD
+                && user.getRole()!=Role.SECRETARY
+                && user.getRole()!=Role.DIRECTOR
+                && user.getRole()!=Role.SUPERVISOR) {
+            throw new AccessDeniedException("Réservé à l'administration et au corps académique");
+        }
         return service.getAllRecords().stream().map(InternshipRecordResponse::from).toList();
     }
 }

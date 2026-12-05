@@ -67,8 +67,10 @@ export class StudentProfileComponent implements OnInit {
 
     if (!file) return;
 
-    if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf')) {
-      this.errorMessage = 'Veuillez sélectionner un fichier PDF.';
+    const lowerName = file.name.toLowerCase();
+    const validExt = lowerName.endsWith('.pdf') || lowerName.endsWith('.doc') || lowerName.endsWith('.docx');
+    if (!validExt) {
+      this.errorMessage = 'Veuillez sélectionner un fichier PDF ou Word (.doc, .docx).';
       input.value = '';
       return;
     }

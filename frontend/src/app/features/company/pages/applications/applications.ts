@@ -1,12 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApplicationService, InternshipApplication, ApplicationStatus } from '../../../../core/application/application.service';
 
 @Component({
   selector: 'app-company-applications',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './applications.html',
   styleUrl: './applications.scss',
 })

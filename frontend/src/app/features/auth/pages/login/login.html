@@ -1,103 +1,82 @@
-<div class="auth-container">
+<div class="sf-auth-shell">
+  <aside class="sf-auth-aside sf-glass-card sf-animate-in">
+    <a routerLink="/" class="sf-auth-brand">
+      <span class="orb">S</span>
+      <span>StageFlow</span>
+    </a>
 
-  <section class="auth-brand">
-    <div class="brand-logo">
-      <span class="logo-icon">S</span>
-      <span>STAGIA</span>
-    </div>
-
-    <div class="brand-content">
-      <span class="eyebrow">PLATEFORME DE GESTION DES STAGES</span>
-
-      <h1>
-        Construisez votre
-        <span>avenir professionnel.</span>
-      </h1>
-
+    <div class="aside-body">
+      <span class="sf-eyebrow">Espace sécurisé</span>
+      <h1>Pilotez vos stages avec <span class="sf-rainbow-text">clarté.</span></h1>
       <p>
-        Une plateforme centralisée pour simplifier
-        la recherche, le suivi et la gestion des stages.
+        Accédez à votre tableau de bord étudiant, entreprise, encadrant, chef de département, secrétariat ou direction.
       </p>
 
-      <div class="brand-features">
-        <div>✓ Suivi des candidatures</div>
-        <div>✓ Gestion des conventions</div>
-        <div>✓ Collaboration étudiants et encadrants</div>
-      </div>
+      <ul class="aside-steps">
+        <li><b>01</b><span>Authentification JWT & vérification email à 6 chiffres</span></li>
+        <li><b>02</b><span>Dépôt de CV et rapports en PDF ou Word</span></li>
+        <li><b>03</b><span>Suivi complet jusqu’à la soutenance</span></li>
+      </ul>
     </div>
 
-    <div class="brand-footer">
-      © 2026 STAGIA. Tous droits réservés.
+    <div class="aside-foot">
+      <span>🔒 Connexion chiffrée · Accès par rôle</span>
+    </div>
+  </aside>
+
+  <section class="sf-auth-main sf-glass-card sf-animate-in">
+    <div class="form-head">
+      <span class="sf-eyebrow">Connexion</span>
+      <h2>Bon retour sur StageFlow</h2>
+      <p>Saisissez vos identifiants pour accéder à votre espace.</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="sf-alert-error">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="sf-alert-success">{{ successMessage }}</div>
+
+    <form (ngSubmit)="onSubmit()" class="sf-form-stack">
+      <div class="field">
+        <label for="login-email">Adresse email</label>
+        <input
+          id="login-email"
+          class="sf-input"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="nom@universite.tn"
+          autocomplete="email"
+          required>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="login-password">Mot de passe</label>
+          <a routerLink="/forgot-password" class="inline-link">Mot de passe oublié ?</a>
+        </div>
+        <div class="password-box">
+          <input
+            id="login-password"
+            class="sf-input"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            required>
+          <button type="button" class="toggle-btn" (click)="showPassword = !showPassword">
+            {{ showPassword ? 'Masquer' : 'Afficher' }}
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="sf-btn-rainbow submit-full" [disabled]="isLoading">
+        {{ isLoading ? 'Connexion en cours…' : 'Se connecter →' }}
+      </button>
+    </form>
+
+    <div class="form-foot">
+      Pas encore de compte ?
+      <a routerLink="/register">Créer un compte</a>
     </div>
   </section>
-
-  <section class="auth-form-section">
-
-    <div class="auth-form-wrapper">
-
-      <div class="mobile-logo">STAGIA</div>
-
-      <span class="welcome-label">BON RETOUR</span>
-
-      <h2>Connectez-vous</h2>
-
-      <p class="subtitle">
-        Accédez à votre espace de gestion des stages.
-      </p>
-
-      <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
-
-        <div class="form-group">
-          <label for="email">Adresse email</label>
-
-          <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="nom@exemple.com"
-            autocomplete="email" required />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Mot de passe</label>
-
-          <div class="password-wrapper">
-            <input id="password" [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password"
-              placeholder="Votre mot de passe" autocomplete="current-password" required />
-
-            <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
-              {{ showPassword ? 'Masquer' : 'Afficher' }}
-            </button>
-          </div>
-        </div>
-
-
-
-        <div class="error-message" *ngIf="errorMessage">
-          {{ errorMessage }}
-        </div>
-
-        <div class="success-message" *ngIf="successMessage">
-          {{ successMessage }}
-        </div>
-
-        <button type="submit" class="submit-button" [disabled]="isLoading">
-
-          {{ isLoading ? 'Connexion en cours...' : 'Se connecter' }}
-
-          <span *ngIf="!isLoading">→</span>
-        </button>
-
-      </form>
-
-      <div class="register-link">
-        Vous n'avez pas encore de compte ?
-        <a routerLink="/register">Créer un compte</a>
-      </div>
-
-      <div class="security-note">
-        <span>🔒</span>
-        Votre espace est protégé et sécurisé.
-      </div>
-
-    </div>
-
-  </section>
-
 </div>

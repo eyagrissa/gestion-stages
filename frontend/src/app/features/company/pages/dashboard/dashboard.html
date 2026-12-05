@@ -1,43 +1,36 @@
-<main class="company-dashboard">
-    <header>
-        <p>Espace entreprise</p>
-        <h1>Tableau de bord</h1>
-        <a routerLink="/company/offers">Gérer les offres</a>
-    </header>
-    <div *ngIf="loading" class="state">Chargement…</div>
-    <div *ngIf="error" class="error state">{{error}}</div>
-    <section *ngIf="dashboard" class="stats">
-        <article>
-            <span>Offres</span>
-            <strong>{{dashboard.totalOffers}}</strong>
-        </article>
-        <article>
-            <span>Offres actives</span>
-            <strong>{{dashboard.activeOffers}}</strong>
-        </article>
-        <article>
-            <span>Candidatures reçues</span>
-            <strong>{{dashboard.totalApplications}}</strong>
-        </article>
-        <article>
-            <span>En attente</span>
-            <strong>{{dashboard.pendingApplications}}</strong>
-        </article>
-        <article>
-            <span>Acceptées</span>
-            <strong>{{dashboard.acceptedApplications}}</strong>
-        </article>
-        <article>
-            <span>Refusées</span>
-            <strong>{{dashboard.rejectedApplications}}</strong>
-        </article>
+<main class="company-dashboard sf-animate-in">
+  <header class="sf-glass-card head">
+    <div>
+      <span class="sf-eyebrow">Espace entreprise</span>
+      <h1>Tableau de bord <span class="sf-rainbow-text">Recrutement</span></h1>
+    </div>
+    <div class="actions">
+      <a routerLink="/company/offers" class="sf-btn-rainbow">Gérer mes offres →</a>
+      <a routerLink="/company/applications" class="sf-btn-pastel">Candidatures</a>
+      <a routerLink="/company/internships" class="sf-btn-pastel">Stagiaires</a>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="state sf-glass-card">Chargement…</div>
+  <div *ngIf="error" class="sf-alert-error">{{ error }}</div>
+
+  <ng-container *ngIf="dashboard">
+    <section class="stats">
+      <article class="sf-glass-card"><span>Offres totales</span><strong>{{ dashboard.totalOffers }}</strong></article>
+      <article class="sf-glass-card"><span>Offres publiées</span><strong>{{ dashboard.activeOffers }}</strong></article>
+      <article class="sf-glass-card"><span>Candidatures reçues</span><strong>{{ dashboard.totalApplications }}</strong></article>
+      <article class="sf-glass-card"><span>En attente</span><strong>{{ dashboard.pendingApplications }}</strong></article>
+      <article class="sf-glass-card"><span>Acceptées</span><strong>{{ dashboard.acceptedApplications }}</strong></article>
+      <article class="sf-glass-card"><span>Refusées</span><strong>{{ dashboard.rejectedApplications }}</strong></article>
     </section>
-    <section *ngIf="dashboard" class="panel">
-        <h2>Activité récente</h2>
-        <div *ngFor="let notification of dashboard.recentNotifications" class="activity">
-            <strong>{{notification.type}}</strong>
-            <span>{{notification.message}}</span>
-        </div>
-        <p *ngIf="!dashboard.recentNotifications.length">Aucune activité récente.</p>
+
+    <section class="sf-glass-card panel">
+      <h2>Activité récente</h2>
+      <div *ngFor="let notification of dashboard.recentNotifications" class="activity">
+        <strong>{{ notification.type }}</strong>
+        <span>{{ notification.message }}</span>
+      </div>
+      <p *ngIf="!dashboard.recentNotifications.length" class="empty">Aucune activité récente.</p>
     </section>
+  </ng-container>
 </main>

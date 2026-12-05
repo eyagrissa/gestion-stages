@@ -61,9 +61,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/companies/**").hasRole("COMPANY")
                 .requestMatchers("/api/documents/**").authenticated()
                 .requestMatchers("/api/notifications/**").authenticated()
+                .requestMatchers("/api/messages/**").authenticated()
+                .requestMatchers("/api/academic/**").hasAnyRole("ADMIN", "DEPARTMENT_HEAD", "SECRETARY", "DIRECTOR", "SUPERVISOR")
                 .requestMatchers("/api/offers/**").authenticated()
                 .requestMatchers("/api/applications/**").authenticated()
-                .requestMatchers("/api/internships/**").hasAnyRole("STUDENT", "COMPANY", "ADMIN")
+                .requestMatchers("/api/internships/**").hasAnyRole("STUDENT", "COMPANY", "ADMIN", "DEPARTMENT_HEAD", "SECRETARY", "DIRECTOR", "SUPERVISOR")
                 .anyRequest().authenticated())
             .exceptionHandling(exceptions -> exceptions
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

@@ -1,78 +1,118 @@
 <header class="site-header">
-  <a class="brand" routerLink="/" aria-label="Accueil STAGIA">
-    <span class="brand-mark">S</span><span>STAGIA</span>
+  <a class="brand" routerLink="/" aria-label="Accueil StageFlow">
+    <span class="brand-mark">S</span>
+    <span>StageFlow</span>
   </a>
   <nav aria-label="Navigation principale">
-    <a href="#features">Fonctionnalités</a>
-    <a href="#roles">Pour qui ?</a>
+    <a href="#features">Parcours</a>
+    <a href="#roles">Acteurs</a>
   </nav>
   <div class="header-actions">
-    <a class="button button-ghost" routerLink="/login">Connexion</a>
-    <a class="button button-primary" routerLink="/register">Créer un compte</a>
+    <a class="sf-btn-pastel" routerLink="/login">Connexion</a>
+    <a class="sf-btn-rainbow" routerLink="/register">Créer un compte</a>
   </div>
 </header>
 
-<main>
-  <section class="hero">
+<main class="landing-main">
+  <section class="hero sf-animate-in">
     <div class="hero-copy">
-      <span class="eyebrow"><i></i> Plateforme nationale des stages</span>
-      <h1>Votre prochaine opportunité <span>commence ici.</span></h1>
-      <p>Découvrez des offres pertinentes, candidater en quelques clics et suivez chaque étape de votre parcours professionnel.</p>
+      <span class="sf-eyebrow">✨ Plateforme universitaire nouvelle génération</span>
+      <h1>
+        Votre parcours de stage,
+        <span class="sf-rainbow-text">fluide et lumineux.</span>
+      </h1>
+      <p>
+        Explorez des offres vérifiées, candidatez en un clin d’œil, validez votre compte par code email et suivez chaque étape jusqu’à la soutenance.
+      </p>
       <div class="hero-actions">
-        <a class="button button-primary button-large" routerLink="/register">Rejoindre STAGIA <span>→</span></a>
-        <a class="button button-secondary button-large" href="#features">Découvrir la plateforme</a>
+        <a class="sf-btn-rainbow btn-lg" routerLink="/register">Commencer l’aventure →</a>
+        <a class="sf-btn-pastel btn-lg" href="#features">Découvrir StageFlow</a>
       </div>
       <ul class="trust-list" aria-label="Avantages">
-        <li>Recherche simplifiée</li>
-        <li>Suivi transparent</li>
-        <li>Accès sécurisé</li>
+        <li>✦ Code email 6 chiffres</li>
+        <li>✦ Suivi temps réel</li>
+        <li>✦ Dossiers & soutenances</li>
       </ul>
     </div>
 
-    <div class="hero-panel" aria-label="Aperçu de l'espace étudiant">
+    <div class="hero-panel sf-glass-card" aria-label="Aperçu de l'espace StageFlow">
       <div class="panel-top">
-        <div><small>ESPACE ÉTUDIANT</small><strong>Bonjour 👋</strong></div>
+        <div>
+          <small>ESPACE ÉTUDIANT</small>
+          <strong>Bonjour ✨</strong>
+        </div>
         <div class="avatar">S</div>
       </div>
+
       <div class="mini-stats">
-        <article><span>Offres</span><strong>Rechercher</strong></article>
-        <article><span>Candidatures</span><strong>Suivre</strong></article>
+        <article class="stat-rose">
+          <span>Offres</span>
+          <strong>Catalogue</strong>
+        </article>
+        <article class="stat-mint">
+          <span>Suivi</span>
+          <strong>Temps réel</strong>
+        </article>
+        <article class="stat-sky">
+          <span>Stage</span>
+          <strong>Soutenance</strong>
+        </article>
       </div>
+
       <div class="preview-card">
-        <div class="preview-icon">D</div>
-        <div><strong>Développeur Full Stack</strong><small>Entreprise · Tunis</small></div>
-        <span>Nouveau</span>
+        <div class="preview-icon rose">D</div>
+        <div>
+          <strong>Développeur Full Stack</strong>
+          <small>Tunis · Hybride · 6 mois</small>
+        </div>
+        <span class="pill-new">Ouvert</span>
       </div>
+
       <div class="preview-card">
-        <div class="preview-icon violet">A</div>
-        <div><strong>Analyste Data</strong><small>Entreprise · Sousse</small></div>
-        <span>Stage</span>
+        <div class="preview-icon lavender">A</div>
+        <div>
+          <strong>Data & IA Analyst</strong>
+          <small>Sousse · Télétravail · 4 mois</small>
+        </div>
+        <span class="pill-stage">Stage</span>
       </div>
     </div>
   </section>
 
   <section class="features" id="features">
     <div class="section-heading">
-      <span class="eyebrow">UN ESPACE UNIQUE</span>
-      <h2>Tout le parcours de stage, <span>centralisé.</span></h2>
+      <span class="sf-eyebrow">UN ÉCOSYSTÈME COMPLET</span>
+      <h2>De la candidature à la <span class="sf-rainbow-text">soutenance finale.</span></h2>
     </div>
     <div class="feature-grid">
-      <article><b>01</b><h3>Étudiants</h3><p>Explorez les offres, gérez votre CV et suivez vos candidatures.</p></article>
-      <article><b>02</b><h3>Entreprises</h3><p>Publiez vos opportunités et examinez les profils candidats.</p></article>
-      <article><b>03</b><h3>Administrateurs</h3><p>Pilotez les utilisateurs, les offres et l'activité de la plateforme.</p></article>
+      <article class="sf-glass-card feature-card rose-glow">
+        <b>01</b>
+        <h3>Étudiants</h3>
+        <p>Créez votre profil, déposez votre CV PDF, explorez le catalogue filtrable et pilotez votre dossier de stage.</p>
+      </article>
+      <article class="sf-glass-card feature-card mint-glow">
+        <b>02</b>
+        <h3>Entreprises</h3>
+        <p>Publiez vos offres, examinez les candidatures reçues, téléchargez les CV et affectez un encadrant.</p>
+      </article>
+      <article class="sf-glass-card feature-card lavender-glow">
+        <b>03</b>
+        <h3>Administration</h3>
+        <p>Validez les entreprises, supervisez les offres, affectez les encadrants et planifiez les soutenances.</p>
+      </article>
     </div>
   </section>
 
-  <section class="roles" id="roles">
+  <section class="roles sf-glass-card" id="roles">
     <div>
-      <span class="eyebrow">POUR CHAQUE ACTEUR</span>
-      <h2>Un outil clair. Un suivi efficace.</h2>
+      <span class="sf-eyebrow">PRÊT À DÉMARRER ?</span>
+      <h2>Rejoignez StageFlow en moins d’une minute.</h2>
     </div>
-    <a class="button button-primary" routerLink="/register">Commencer maintenant →</a>
+    <a class="sf-btn-rainbow btn-lg" routerLink="/register">Créer mon compte →</a>
   </section>
 </main>
 
-<footer>
-  <a class="brand" routerLink="/"><span class="brand-mark">S</span><span>STAGIA</span></a>
-  <p>© {{ currentYear }} STAGIA. Tous droits réservés.</p>
+<footer class="site-footer">
+  <a class="brand" routerLink="/"><span class="brand-mark">S</span><span>StageFlow</span></a>
+  <p>© {{ currentYear }} StageFlow. Plateforme de gestion des stages universitaires.</p>
 </footer>

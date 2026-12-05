@@ -64,22 +64,43 @@ public class DocumentService {
         boolean pdf = "application/pdf".equalsIgnoreCase(mime)
                 && ".pdf".equals(ext);
 
+        boolean doc = ("application/msword".equalsIgnoreCase(mime)
+                || "application/octet-stream".equalsIgnoreCase(mime))
+                && ".doc".equals(ext);
+
+        boolean docx = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document".equalsIgnoreCase(mime)
+                || "application/zip".equalsIgnoreCase(mime)
+                || "application/octet-stream".equalsIgnoreCase(mime))
+                && ".docx".equals(ext);
+
+        boolean document = pdf || doc || docx;
+
         boolean image = ("image/jpeg".equalsIgnoreCase(mime)
                 || "image/png".equalsIgnoreCase(mime))
                 && Set.of(".jpg", ".jpeg", ".png").contains(ext);
 
-        boolean pdfOnly = Set.of("cv", "motivation").contains(normalizedCategory);
+        boolean docOnly = Set.of("cv", "motivation", "stage", "soutenance").contains(normalizedCategory);
 
-        if (!(pdf || image) || (pdfOnly && !pdf)) {
+        if (!(document || image) || (docOnly && !document)) {
             throw new ResponseStatusException(
                     HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                    "Type de fichier non autorisé");
+                    "Format non autorisé. Utilisez PDF ou Word (.doc, .docx).");
         }
 
         if (pdf && !hasPdfSignature(file)) {
             throw new ResponseStatusException(
                     HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                     "Signature PDF invalide");
+        }
+        if (doc && !hasDocSignature(file)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "Signature Word (.doc) invalide");
+        }
+        if (docx && !hasDocxSignature(file)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "Signature Word (.docx) invalide");
         }
 
         try {
@@ -149,7 +170,11 @@ public class DocumentService {
 
         validateFilename(category, filename);
 
-        boolean admin = user.getRole() == Role.ADMIN;
+        boolean admin = user.getRole() == Role.ADMIN
+                || user.getRole() == Role.DEPARTMENT_HEAD
+                || user.getRole() == Role.SECRETARY
+                || user.getRole() == Role.DIRECTOR
+                || user.getRole() == Role.SUPERVISOR;
         boolean ownFile = ownerId.equals(user.getId());
 
         boolean companyAuthorized =
@@ -194,7 +219,7 @@ public class DocumentService {
                 || parts.length != 3
                 || !"cv".equals(parts[0])
                 || !String.valueOf(userId).equals(parts[1])
-                || !parts[2].matches(UUID_PATTERN + "\\.pdf")) {
+                || !parts[2].matches(UUID_PATTERN + "\\.(pdf|doc|docx)")) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -229,7 +254,11 @@ public class DocumentService {
                     || role == Role.ADMIN;
             case "stage", "soutenance" -> role == Role.STUDENT
                     || role == Role.COMPANY
-                    || role == Role.ADMIN;
+                    || role == Role.ADMIN
+                    || role == Role.DEPARTMENT_HEAD
+                    || role == Role.SECRETARY
+                    || role == Role.DIRECTOR
+                    || role == Role.SUPERVISOR;
             default -> false;
         };
 
@@ -243,8 +272,8 @@ public class DocumentService {
     private void validateFilename(String category, String filename) {
         String extension;
 
-        if (filename.matches(UUID_PATTERN + "\\.pdf")) {
-            extension = ".pdf";
+        if (filename.matches(UUID_PATTERN + "\\.(pdf|doc|docx)")) {
+            extension = filename.substring(filename.lastIndexOf('.'));
         } else if (filename.matches(UUID_PATTERN + "\\.jpg")
                 || filename.matches(UUID_PATTERN + "\\.jpeg")
                 || filename.matches(UUID_PATTERN + "\\.png")) {
@@ -254,8 +283,8 @@ public class DocumentService {
                     HttpStatus.BAD_REQUEST, "Nom de fichier invalide");
         }
 
-        if (Set.of("cv", "motivation").contains(category)
-                && !extension.equals(".pdf")) {
+        if (Set.of("cv", "motivation", "stage", "soutenance").contains(category)
+                && !Set.of(".pdf", ".doc", ".docx").contains(extension)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Format de fichier invalide");
         }
@@ -311,6 +340,29 @@ public class DocumentService {
             return input.read(header) == 5
                     && new String(header, java.nio.charset.StandardCharsets.US_ASCII)
                             .equals("%PDF-");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean hasDocSignature(MultipartFile file) {
+        try (InputStream input = file.getInputStream()) {
+            byte[] h = new byte[4];
+            return input.read(h) == 4
+                    && (h[0] & 0xFF) == 0xD0
+                    && (h[1] & 0xFF) == 0xCF
+                    && (h[2] & 0xFF) == 0x11
+                    && (h[3] & 0xFF) == 0xE0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean hasDocxSignature(MultipartFile file) {
+        try (InputStream input = file.getInputStream()) {
+            byte[] h = new byte[4];
+            return input.read(h) == 4
+                    && h[0] == 'P' && h[1] == 'K' && h[2] == 0x03 && h[3] == 0x04;
         } catch (Exception e) {
             return false;
         }

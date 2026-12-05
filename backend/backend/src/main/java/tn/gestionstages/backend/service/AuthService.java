@@ -168,4 +168,30 @@ public class AuthService {
                 user.getRole().name()
         );
     }
+
+    @Transactional
+    public void forgotPassword(String email) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Adresse email obligatoire.");
+        }
+        String normalizedEmail = email.trim().toLowerCase();
+        userRepository.findByEmail(normalizedEmail).ifPresent(user -> {
+            if (user.isEnabled()) {
+                emailOtpService.createAndSendPasswordReset(user);
+            }
+        });
+    }
+
+    @Transactional
+    public void resetPassword(String email, String otp, String newPassword) {
+        String normalizedEmail = email.trim().toLowerCase();
+        AppUser user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compte introuvable."));
+        if (!user.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce compte est désactivé.");
+        }
+        emailOtpService.verifyPasswordReset(normalizedEmail, otp);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
 }

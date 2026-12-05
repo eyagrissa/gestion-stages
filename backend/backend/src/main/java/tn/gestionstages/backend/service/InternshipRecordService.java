@@ -53,28 +53,31 @@ public class InternshipRecordService {
 
     public InternshipRecord assignSupervisor(Long recordId, AppUser user, InternshipRecordRequest request){
         if(request.academicSupervisor()==null || request.academicSupervisor().isBlank()) throw new IllegalArgumentException("L'encadrant pédagogique est obligatoire");
-        InternshipRecord record=findRecord(recordId);requireCompanyOrAdmin(record,user);requireStatus(record,StageStatus.INFORMATION_COMPLETED);
+        InternshipRecord record=findRecord(recordId);requireCompanyOrAdmin(record,user);
+        requireStatusIn(record, StageStatus.INFORMATION_COMPLETED, StageStatus.SUPERVISOR_ASSIGNED);
         record.setAcademicSupervisor(request.academicSupervisor().trim());record.setStatus(StageStatus.SUPERVISOR_ASSIGNED);return recordRepository.save(record);
     }
 
     public InternshipRecord directorValidate(Long recordId, AppUser user, InternshipRecordRequest request){
         if(request.directorValidation()==null || request.directorValidation().isBlank()) throw new IllegalArgumentException("La validation du directeur est obligatoire");
         InternshipRecord record=findRecord(recordId);
-        if(user.getRole()!=Role.ADMIN) throw new AccessDeniedException("Réservé à l’administration/direction");
-        requireStatus(record,StageStatus.SUPERVISOR_ASSIGNED);
+        if(user.getRole()!=Role.ADMIN && user.getRole()!=Role.DIRECTOR) throw new AccessDeniedException("Réservé à l’administration/direction");
+        requireStatusIn(record, StageStatus.SUPERVISOR_ASSIGNED, StageStatus.DIRECTOR_VALIDATED);
         record.setDirectorValidation(request.directorValidation().trim());record.setStatus(StageStatus.DIRECTOR_VALIDATED);return recordRepository.save(record);
     }
 
     public InternshipRecord scheduleDefense(Long recordId, AppUser user, InternshipRecordRequest request){
         if(request.juryPresident()==null || request.juryPresident().isBlank() || request.juryReporter()==null || request.juryReporter().isBlank()) throw new IllegalArgumentException("Le président et le rapporteur sont obligatoires");
         if(request.defenseDate()==null) throw new IllegalArgumentException("La date de soutenance est obligatoire");
-        InternshipRecord record=findRecord(recordId);if(user.getRole()!=Role.ADMIN) throw new AccessDeniedException("Réservé à l’administration");requireStatus(record,StageStatus.DIRECTOR_VALIDATED);
+        InternshipRecord record=findRecord(recordId);if(user.getRole()!=Role.ADMIN && user.getRole()!=Role.SECRETARY && user.getRole()!=Role.DEPARTMENT_HEAD && user.getRole()!=Role.DIRECTOR) throw new AccessDeniedException("Réservé à l’administration/scolarité");
+        requireStatusIn(record, StageStatus.DIRECTOR_VALIDATED, StageStatus.DEFENSE_SCHEDULED);
         record.setJuryPresident(request.juryPresident().trim());record.setJuryReporter(request.juryReporter().trim());record.setDefenseDate(request.defenseDate());record.setDefenseLocation(request.defenseLocation());record.setStatus(StageStatus.DEFENSE_SCHEDULED);return recordRepository.save(record);
     }
 
     public InternshipRecord finalize(Long recordId, AppUser user, InternshipRecordRequest request){
         if(request.finalDecision()==null || request.finalDecision().isBlank()) throw new IllegalArgumentException("La décision finale est obligatoire");
-        InternshipRecord record=findRecord(recordId);if(user.getRole()!=Role.ADMIN) throw new AccessDeniedException("Réservé à l’administration");requireStatus(record,StageStatus.DEFENSE_SCHEDULED);
+        InternshipRecord record=findRecord(recordId);if(user.getRole()!=Role.ADMIN && user.getRole()!=Role.DIRECTOR && user.getRole()!=Role.SUPERVISOR) throw new AccessDeniedException("Réservé à l’administration/jury");
+        requireStatusIn(record, StageStatus.DEFENSE_SCHEDULED, StageStatus.COMPLETED);
         record.setFinalDecision(request.finalDecision().trim());record.setStatus(StageStatus.COMPLETED);return recordRepository.save(record);
     }
 
@@ -84,10 +87,17 @@ public class InternshipRecordService {
 
     private InternshipRecord findRecord(Long id){return recordRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Dossier de stage introuvable"));}
     private void requireStudent(InternshipRecord record,AppUser user){if(!record.getApplication().getStudent().getUser().getId().equals(user.getId()))throw new AccessDeniedException("Accès refusé");}
-    private void requireCompanyOrAdmin(InternshipRecord record,AppUser user){boolean company=record.getApplication().getOffer().getCompany().getUser().getId().equals(user.getId());if(!company&&user.getRole()!=Role.ADMIN)throw new AccessDeniedException("Accès refusé");}
+    private void requireCompanyOrAdmin(InternshipRecord record,AppUser user){boolean company=record.getApplication().getOffer().getCompany().getUser().getId().equals(user.getId());boolean academic=user.getRole()==Role.ADMIN||user.getRole()==Role.DEPARTMENT_HEAD||user.getRole()==Role.SECRETARY||user.getRole()==Role.DIRECTOR;if(!company&&!academic)throw new AccessDeniedException("Accès refusé");}
     private void requireStatus(InternshipRecord record, StageStatus expected){
         if(record.getStatus()!=expected){
             throw new IllegalStateException("Étape pédagogique non autorisée depuis l'état " + record.getStatus());
         }
+    }
+
+    private void requireStatusIn(InternshipRecord record, StageStatus... allowed){
+        for (StageStatus s : allowed) {
+            if (record.getStatus() == s) return;
+        }
+        throw new IllegalStateException("Action impossible depuis l'état " + record.getStatus() + ". Suivez l'ordre des étapes.");
     }
 }

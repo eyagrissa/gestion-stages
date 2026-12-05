@@ -1,1 +1,6 @@
-<router-outlet />
+<div class="sf-stage">
+  <app-shell *ngIf="showShell" />
+  <div class="sf-content">
+    <router-outlet />
+  </div>
+</div>

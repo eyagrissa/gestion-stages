@@ -24,9 +24,16 @@ public class OtpAttemptService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public OtpVerificationResult processAttempt(String normalizedEmail, String otpHash) {
+        return processAttempt(normalizedEmail, otpHash, true);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public OtpVerificationResult processAttempt(String normalizedEmail, String otpHash, boolean emailVerificationFlow) {
         AppUser user = userRepository.findByEmail(normalizedEmail).orElse(null);
         if (user == null) return new OtpVerificationResult(Outcome.NO_ACTIVE_CODE, 0, false);
-        if (user.isEmailVerified()) return new OtpVerificationResult(Outcome.ACCOUNT_ALREADY_VERIFIED, 0, true);
+        if (emailVerificationFlow && user.isEmailVerified()) {
+            return new OtpVerificationResult(Outcome.ACCOUNT_ALREADY_VERIFIED, 0, true);
+        }
 
         EmailOtp record = otpRepository.findByUserId(user.getId()).orElse(null);
         if (record == null) return new OtpVerificationResult(Outcome.NO_ACTIVE_CODE, 0, false);
@@ -46,8 +53,10 @@ public class OtpAttemptService {
         record.setUsed(true);
         record.setAttempts(record.getAttempts() + 1);
         otpRepository.saveAndFlush(record);
-        user.setEmailVerified(true);
-        userRepository.saveAndFlush(user);
+        if (emailVerificationFlow) {
+            user.setEmailVerified(true);
+            userRepository.saveAndFlush(user);
+        }
         return new OtpVerificationResult(Outcome.VERIFIED, 0, true);
     }
 

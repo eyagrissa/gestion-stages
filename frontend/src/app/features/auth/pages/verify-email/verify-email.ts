@@ -21,6 +21,7 @@ export class VerifyEmail implements OnInit, OnDestroy {
   timer: ReturnType<typeof setInterval> | null = null;
   error = '';
   success = '';
+  devOtp = '';
 
   ngOnInit(): void {
     this.email = (this.route.snapshot.queryParamMap.get('email') || sessionStorage.getItem('stagia_pending_email') || '').trim().toLowerCase();
@@ -43,6 +44,10 @@ export class VerifyEmail implements OnInit, OnDestroy {
         this.startCountdown(status.resendAvailableInSeconds || 60);
       },
       error: () => this.startCountdown(60)
+    });
+    this.auth.getDevOtp(this.email).subscribe({
+      next: res => { this.devOtp = res.devOtp; },
+      error: () => { this.devOtp = ''; }
     });
   }
 
@@ -85,7 +90,16 @@ export class VerifyEmail implements OnInit, OnDestroy {
     if (this.countdown > 0) return;
     this.error = ''; this.success = ''; this.resending = true;
     this.auth.resendOtp({ email: this.email }).subscribe({
-      next: response => { this.resending = false; this.success = response.message; this.otp = ''; this.startCountdown(60); },
+      next: response => {
+        this.resending = false;
+        this.success = response.message;
+        this.otp = '';
+        this.startCountdown(60);
+        this.auth.getDevOtp(this.email).subscribe({
+          next: res => { this.devOtp = res.devOtp; },
+          error: () => { this.devOtp = ''; }
+        });
+      },
       error: error => { this.resending = false; const message = this.errorMessage(error); this.error = message; const seconds = error.error?.resendAvailableInSeconds; if (typeof seconds === 'number') this.startCountdown(seconds); }
     });
   }

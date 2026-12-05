@@ -1,10 +1,73 @@
-<main class="offer-detail">
-  <a routerLink="/student/catalog" class="back">← Retour au catalogue</a>
-  <div *ngIf="loading" class="state">Chargement…</div><div *ngIf="error && !offer" class="state error">{{ error }}</div>
+<main class="offer-detail sf-animate-in">
+  <a routerLink="/student/catalog" class="sf-btn-pastel back">← Retour au catalogue</a>
+  <div *ngIf="loading" class="state sf-glass-card">Chargement…</div>
+  <div *ngIf="error && !offer" class="sf-alert-error">{{ error }}</div>
+
   <article *ngIf="offer" class="content">
-    <header><div><p class="eyebrow">{{ offer.domain || 'Stage' }}</p><h1>{{ offer.title }}</h1><h2>{{ offer.companyName }}</h2></div><span class="badge">{{ offer.internshipType || 'Stage' }}</span></header>
-    <section class="meta"><div><span>Localisation</span><strong>{{ offer.location }}</strong></div><div><span>Durée</span><strong>{{ offer.duration || 'À préciser' }}</strong></div><div><span>Début</span><strong>{{ offer.startDate || 'À convenir' }}</strong></div><div><span>Candidature jusqu’au</span><strong>{{ offer.applicationDeadline || 'Non définie' }}</strong></div></section>
-    <section class="sections"><div><h3>Description</h3><p>{{ offer.description }}</p></div><div><h3>Compétences demandées</h3><p>{{ offer.requiredSkills || 'Non spécifiées' }}</p></div></section>
-    <section class="apply"><h3>Postuler à cette offre</h3><label>Lettre de motivation<textarea [(ngModel)]="coverLetter" rows="5"></textarea></label><p class="cv-info">Le CV enregistré dans votre profil sera automatiquement joint à votre candidature.</p><button [disabled]="applying" (click)="apply()">{{ applying?'Envoi…':'Envoyer ma candidature' }}</button><p class="success" *ngIf="message">{{ message }}</p><p class="error" *ngIf="error">{{ error }}</p></section>
+    <header class="sf-glass-card head">
+      <div>
+        <span class="sf-eyebrow">{{ offer.domain || 'Stage' }}</span>
+        <h1>{{ offer.title }}</h1>
+        <h2>{{ offer.companyName }}</h2>
+      </div>
+      <span class="badge">{{ offer.internshipType || 'Stage' }}</span>
+    </header>
+
+    <section class="meta">
+      <div class="sf-glass-card"><span>Localisation</span><strong>{{ offer.location }}</strong></div>
+      <div class="sf-glass-card"><span>Durée</span><strong>{{ offer.duration || 'À préciser' }}</strong></div>
+      <div class="sf-glass-card"><span>Début</span><strong>{{ offer.startDate || 'À convenir' }}</strong></div>
+      <div class="sf-glass-card"><span>Date limite</span><strong>{{ offer.applicationDeadline || 'Non définie' }}</strong></div>
+    </section>
+
+    <section class="sf-glass-card analyzer">
+      <div class="an-head">
+        <div>
+          <span class="sf-eyebrow">Analyseur de compatibilité CV & Profil</span>
+          <h3>Score de correspondance : <span class="sf-rainbow-text">{{ compatibility.score }}%</span></h3>
+        </div>
+        <span class="cv-pill" [class.ok]="profile?.cvUrl">
+          {{ profile?.cvUrl ? '✓ CV enregistré' : '⚠ Aucun CV sur le profil' }}
+        </span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="compatibility.score"></div>
+      </div>
+
+      <p class="verdict">{{ compatibility.verdict }}</p>
+
+      <label for="my-skills">Vos compétences (séparées par des virgules) pour simuler l’analyse :</label>
+      <input id="my-skills" class="sf-input" [(ngModel)]="studentSkillsInput">
+
+      <div class="skills-split">
+        <div>
+          <strong>✓ Compétences validées</strong>
+          <div class="chips"><span class="chip ok" *ngFor="let s of compatibility.matched">{{ s }}</span></div>
+        </div>
+        <div>
+          <strong>✦ À mettre en avant</strong>
+          <div class="chips"><span class="chip miss" *ngFor="let s of compatibility.missing">{{ s }}</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sf-glass-card sections">
+      <div><h3>Description</h3><p>{{ offer.description }}</p></div>
+      <div><h3>Compétences demandées</h3><p>{{ offer.requiredSkills || 'Non spécifiées' }}</p></div>
+    </section>
+
+    <section class="sf-glass-card apply">
+      <h3>Postuler à cette offre</h3>
+      <label>Lettre de motivation
+        <textarea class="sf-input" [(ngModel)]="coverLetter" rows="5" placeholder="Présentez votre motivation…"></textarea>
+      </label>
+      <p class="cv-info">Le CV (PDF ou Word) enregistré dans votre profil sera automatiquement joint à votre candidature.</p>
+      <button class="sf-btn-rainbow" [disabled]="applying" (click)="apply()">
+        {{ applying ? 'Envoi…' : 'Envoyer ma candidature →' }}
+      </button>
+      <p class="sf-alert-success" *ngIf="message">{{ message }}</p>
+      <p class="sf-alert-error" *ngIf="error">{{ error }}</p>
+    </section>
   </article>
 </main>
