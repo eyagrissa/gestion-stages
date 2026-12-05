@@ -41,7 +41,7 @@
       <div *ngIf="loading" class="empty">Chargement…</div>
 
       <article
-        *ngFor="let m of messages"
+        *ngFor="let m of messages; trackBy: trackByMsg"
         class="msg-card"
         [class.unread]="!m.readByRecipient && m.recipientId === myUserId"
         (click)="openThread(m)">
@@ -75,7 +75,7 @@
 
     <div class="chat-body">
       <div
-        *ngFor="let item of threadMessages"
+        *ngFor="let item of threadMessages; trackBy: trackByMsg"
         class="bubble"
         [class.mine]="item.senderId === myUserId">
         <small class="bubble-sub">{{ item.subject }} · {{ item.sentAt | date:'HH:mm' }}</small>

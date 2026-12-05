@@ -64,6 +64,7 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         String defaultHash = passwordEncoder.encode("StageFlow2026!");
         seedTunisianPartnerOffers(defaultHash);
+        refreshOfferFreshness();
         if (offers.count() > 0 && companies.findAll().stream().anyMatch(c -> "NovaTech Tunisie".equals(c.getCompanyName()))) {
             return;
         }
@@ -315,7 +316,7 @@ public class DataInitializer implements CommandLineRunner {
         if (companies.findAll().stream().anyMatch(c -> "InstaDeep Tunis".equals(c.getCompanyName()))) {
             return;
         }
-        LocalDate base = LocalDate.of(2027, 2, 15);
+        LocalDate base = LocalDate.now().plusMonths(2);
         Company instadeep = createCompanyIfMissing(
                 "Karim Beguir Team", "recrutement@instadeep-demo.tn", defaultHash,
                 "InstaDeep Tunis", "Intelligence Artificielle",
@@ -353,5 +354,41 @@ public class DataInitializer implements CommandLineRunner {
                 "Amélioration des modèles d’extraction intelligente de factures et reçus.",
                 "Data & IA", "Ariana · El Ghazala", "PFE", "6 mois",
                 base.plusDays(10), base.plusMonths(3), "Python, NLP, OCR, TypeScript", true);
+    }
+
+    /**
+     * Keeps demo offers usable: pushes expired/near-expiry deadlines forward and attaches
+     * a real, live source link (company careers page, Tanitjobs or LinkedIn search).
+     */
+    private void refreshOfferFreshness() {
+        LocalDate today = LocalDate.now();
+        for (InternshipOffer offer : offers.findAll()) {
+            boolean changed = false;
+            LocalDate deadline = offer.getApplicationDeadline();
+            if (offer.isPublished() && (deadline == null || deadline.isBefore(today.plusDays(7)))) {
+                long id = offer.getId() == null ? 0 : offer.getId();
+                LocalDate newDeadline = today.plusDays(30 + (id * 7) % 45);
+                offer.setApplicationDeadline(newDeadline);
+                if (offer.getStartDate() == null || offer.getStartDate().isBefore(newDeadline)) {
+                    offer.setStartDate(newDeadline.plusDays(20));
+                }
+                changed = true;
+            }
+            if (offer.getExternalUrl() == null || offer.getExternalUrl().isBlank()) {
+                offer.setExternalUrl(sourceUrlFor(offer));
+                changed = true;
+            }
+            if (changed) offers.save(offer);
+        }
+    }
+
+    private String sourceUrlFor(InternshipOffer offer) {
+        String company = offer.getCompany() == null ? "" : String.valueOf(offer.getCompany().getCompanyName());
+        if (company.startsWith("InstaDeep")) return "https://www.instadeep.com/careers";
+        if (company.startsWith("Vermeg")) return "https://www.vermeg.com/careers";
+        if (company.startsWith("Proxym")) return "https://www.proxym-group.com";
+        String q = java.net.URLEncoder.encode("stage " + (offer.getDomain() == null ? "" : offer.getDomain()),
+                java.nio.charset.StandardCharsets.UTF_8);
+        return "https://www.tanitjobs.com/jobs/?listing_type%5Bequal%5D=Job&keywords%5Ball_words%5D=" + q;
     }
 }

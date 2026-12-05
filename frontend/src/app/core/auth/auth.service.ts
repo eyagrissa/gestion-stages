@@ -112,10 +112,16 @@ export class AuthService {
     return sessionStorage.getItem(this.tokenKey);
   }
 
-  getCurrentUser(): Omit<AuthResponse, 'token' | 'tokenType'> | null {
-    const user = sessionStorage.getItem(this.userKey);
+  private cachedRaw: string | null = null;
+  private cachedUser: Omit<AuthResponse, 'token' | 'tokenType'> | null = null;
 
-    return user ? JSON.parse(user) : null;
+  getCurrentUser(): Omit<AuthResponse, 'token' | 'tokenType'> | null {
+    const raw = sessionStorage.getItem(this.userKey);
+    if (raw !== this.cachedRaw) {
+      this.cachedRaw = raw;
+      this.cachedUser = raw ? JSON.parse(raw) : null;
+    }
+    return this.cachedUser;
   }
 
   isAuthenticated(): boolean {

@@ -18,6 +18,7 @@ public record InternshipOfferResponse(
         LocalDate startDate,
         LocalDate applicationDeadline,
         String requiredSkills,
+        String externalUrl,
         boolean published,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -36,6 +37,7 @@ public record InternshipOfferResponse(
                 offer.getStartDate(),
                 offer.getApplicationDeadline(),
                 offer.getRequiredSkills(),
+                offer.getExternalUrl(),
                 offer.isPublished(),
                 offer.getCreatedAt(),
                 offer.getUpdatedAt()

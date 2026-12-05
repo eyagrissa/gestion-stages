@@ -252,3 +252,9 @@
   }
   .sf-nav-links.open { display: flex; }
 }
+
+.sf-brand-logo { border-radius: 10px; box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35); transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.sf-brand:hover .sf-brand-logo { transform: rotate(-8deg) scale(1.1); }
+.nav-ico { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; transition: transform .25s ease; }
+.sf-nav-links a:hover .nav-ico, .notif-btn:hover .nav-ico { transform: translateY(-2px) scale(1.12); }
+.notif-btn .nav-ico { margin: 0; }

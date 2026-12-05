@@ -63,6 +63,7 @@
         <textarea class="sf-input" [(ngModel)]="coverLetter" rows="5" placeholder="Présentez votre motivation…"></textarea>
       </label>
       <p class="cv-info">Le CV (PDF ou Word) enregistré dans votre profil sera automatiquement joint à votre candidature.</p>
+      <a *ngIf="offer.externalUrl" class="sf-btn-pastel" [href]="offer.externalUrl" target="_blank" rel="noopener noreferrer">🔗 Consulter la source officielle</a>
       <button class="sf-btn-rainbow" [disabled]="applying" (click)="apply()">
         {{ applying ? 'Envoi…' : 'Envoyer ma candidature →' }}
       </button>

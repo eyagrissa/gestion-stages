@@ -68,13 +68,23 @@ export class MessagesComponent implements OnInit {
       : `${this.activeMessage.senderName} (${this.activeMessage.senderRole})`;
   }
 
+  private threadKey = '';
+  private threadCache: MessageView[] = [];
+
+  trackByMsg = (_: number, m: MessageView) => m.id;
+
   get threadMessages(): MessageView[] {
     const peerId = this.activePeerId;
     if (!peerId) return [];
-    return this.messages
-      .filter(m => m.senderId === peerId || m.recipientId === peerId)
-      .slice()
-      .reverse();
+    const key = `${peerId}:${this.messages.length}:${this.messages[0]?.id}`;
+    if (key !== this.threadKey) {
+      this.threadKey = key;
+      this.threadCache = this.messages
+        .filter(m => m.senderId === peerId || m.recipientId === peerId)
+        .slice()
+        .reverse();
+    }
+    return this.threadCache;
   }
 
   ngOnInit(): void {

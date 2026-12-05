@@ -20,6 +20,7 @@ export interface InternshipOfferResponse
   companyId: number;
   companyName: string;
   published: boolean;
+  externalUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }

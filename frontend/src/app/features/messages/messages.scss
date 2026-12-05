@@ -34,7 +34,7 @@
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.msg-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(139, 92, 246, 0.14); }
+.msg-card:hover { box-shadow: 0 12px 26px rgba(139, 92, 246, 0.14); }
 .msg-card.unread { background: linear-gradient(120deg, rgba(255, 202, 212, 0.35), rgba(224, 195, 252, 0.38)); }
 .msg-top { display: flex; justify-content: space-between; gap: 10px; }
 .msg-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--sf-ink-muted); }

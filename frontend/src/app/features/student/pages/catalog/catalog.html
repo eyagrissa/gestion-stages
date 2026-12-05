@@ -50,6 +50,9 @@
       <a class="sf-btn-rainbow card-cta" [routerLink]="['/student/offers', offer.id]">
         Analyser & Postuler →
       </a>
+      <a *ngIf="offer.externalUrl" class="sf-btn-pastel card-cta" [href]="offer.externalUrl" target="_blank" rel="noopener noreferrer">
+        🔗 Voir la source (Tanitjobs / site entreprise)
+      </a>
     </article>
 
     <div *ngIf="page.content.length === 0" class="state empty-full sf-glass-card">

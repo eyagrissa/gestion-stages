@@ -45,6 +45,9 @@ public class InternshipOffer {
     @Column(columnDefinition = "TEXT")
     private String requiredSkills;
 
+    @Column(length = 600)
+    private String externalUrl;
+
     private boolean published = false;
 
     private LocalDateTime createdAt;
